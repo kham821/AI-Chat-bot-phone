@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#6366f1" />
+    <title>AI ผู้ช่วยอเนกประสงค์</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans Thai"', '"Inter"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    animation: {
+                        'fade-up': 'fadeSlideUp 0.3s ease-out forwards',
+                        'sheet-up': 'sheetUp 0.28s cubic-bezier(0.32, 0.72, 0, 1) forwards',
+                        'sheet-down': 'sheetDown 0.22s ease-in forwards',
+                        'pulse-ring': 'pulseRing 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        fadeSlideUp: {
+                            from: {opacity: '0', transform: 'translateY(10px)'},
+                            to: {opacity: '1', transform: 'translateY(0)'},
+                        },
+                        sheetUp: {
+                            from: {transform: 'translateY(100%)'},
+                            to: {transform: 'translateY(0)'},
+                        },
+                        sheetDown: {
+                            from: {transform: 'translateY(0)'},
+                            to: {transform: 'translateY(100%)'},
+                        },
+                        pulseRing: {
+                            '0%, 100%': {opacity: '1'},
+                            '50%': {opacity: '0.4'},
+                        },
+                    },
+                },
+            },
+        };
+    </script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet" />
+
+    <!-- KaTeX -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+    <!-- Highlight.js -->
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.10.0/styles/github-dark.min.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.10.0/highlight.min.js"></script>
+
+    <!-- Marked.js -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <style>
+        :root {
+            color-scheme: light;
+        }
+
+        html.dark {
+            color-scheme: dark;
+        }
+
+        body {
+            font-family: 'Noto Sans Thai', 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            /* Mesh gradient background */
+            background:
+                radial-gradient(at 15% 0%, rgba(99, 102, 241, 0.14) 0px, transparent 45%),
+                radial-gradient(at 85% 100%, rgba(14, 165, 233, 0.12) 0px, transparent 45%),
+                radial-gradient(at 50% 50%, rgba(139, 92, 246, 0.06) 0px, transparent 60%),
+                #f8fafc;
+            background-attachment: fixed;
+        }
+
+        html.dark body {
+            background:
+                radial-gradient(at 15% 0%, rgba(99, 102, 241, 0.18) 0px, transparent 45%),
+                radial-gradient(at 85% 100%, rgba(14, 165, 233, 0.14) 0px, transparent 45%),
+                radial-gradient(at 50% 50%, rgba(139, 92, 246, 0.08) 0px, transparent 60%),
+                #0b1120;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.5);
+            border-radius: 9999px;
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Glass surfaces */
+        .glass {
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+        }
+
+        html.dark .glass {
+            background: rgba(15, 23, 42, 0.72);
+        }
+
+        .glass-strong {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(24px) saturate(180%);
+            -webkit-backdrop-filter: blur(24px) saturate(180%);
+        }
+
+        html.dark .glass-strong {
+            background: rgba(15, 23, 42, 0.88);
+        }
+
+        /* Message bubbles */
+        .user-bubble {
+            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 55%, #7c3aed 100%);
+            box-shadow: 0 6px 20px -6px rgba(79, 70, 229, 0.55);
+            border-radius: 1.25rem 1.25rem 0.25rem 1.25rem;
+        }
+
+        .ai-bubble {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(226, 232, 240, 0.9);
+            border-radius: 1.25rem 1.25rem 1.25rem 0.25rem;
+            box-shadow: 0 4px 16px -8px rgba(15, 23, 42, 0.15);
+        }
+
+        html.dark .ai-bubble {
+            background: rgba(30, 41, 59, 0.75);
+            border-color: rgba(51, 65, 85, 0.9);
+            box-shadow: 0 4px 16px -8px rgba(0, 0, 0, 0.5);
+        }
+
+        /* AI avatar conic ring */
+        .ai-avatar-ring {
+            background: conic-gradient(from 180deg, #6366f1, #8b5cf6, #06b6d4, #6366f1);
+            padding: 1.5px;
+        }
+
+        /* Mode chips */
+        .mode-chip {
+            transition: all 0.2s ease;
+        }
+
+        .mode-chip.active {
+            background: linear-gradient(135deg, #6366f1, #4f46e5);
+            color: white;
+            box-shadow: 0 4px 12px -4px rgba(79, 70, 229, 0.5);
+        }
+
+        /* AI Markdown prose */
+        .ai-prose p {
+            margin-bottom: 0.6rem;
+            line-height: 1.7;
+        }
+
+        .ai-prose p:last-child {
+            margin-bottom: 0;
+        }
+
+        .ai-prose h1,
+        .ai-prose h2,
+        .ai-prose h3,
+        .ai-prose h4 {
+            font-weight: 700;
+            color: #0f172a;
+            margin-top: 1rem;
+            margin-bottom: 0.45rem;
+        }
+
+        html.dark .ai-prose h1,
+        html.dark .ai-prose h2,
+        html.dark .ai-prose h3,
+        html.dark .ai-prose h4 {
+            color: #f1f5f9;
+        }
+
+        .ai-prose h3 {
+            font-size: 1rem;
+        }
+
+        .ai-prose ul,
+        .ai-prose ol {
+            padding-left: 1.3rem;
+            margin-bottom: 0.6rem;
+        }
+
+        .ai-prose ul {
+            list-style-type: disc;
+        }
+
+        .ai-prose ol {
+            list-style-type: decimal;
+        }
+
+        .ai-prose li {
+            margin-bottom: 0.3rem;
+            line-height: 1.65;
+        }
+
+        .ai-prose strong {
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        html.dark .ai-prose strong {
+            color: #f8fafc;
+        }
+
+        .ai-prose blockquote {
+            border-left: 3px solid #6366f1;
+            background-color: #eef2ff;
+            padding: 0.6rem 0.85rem;
+            border-radius: 0.5rem;
+            margin: 0.7rem 0;
+            color: #1e293b;
+        }
+
+        html.dark .ai-prose blockquote {
+            background-color: rgba(99, 102, 241, 0.12);
+            color: #e2e8f0;
+        }
+
+        .ai-prose code:not(pre code) {
+            background-color: #f1f5f9;
+            color: #4f46e5;
+            padding: 0.12rem 0.35rem;
+            border-radius: 0.3rem;
+            font-size: 0.85em;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        html.dark .ai-prose code:not(pre code) {
+            background-color: rgba(51, 65, 85, 0.7);
+            color: #a5b4fc;
+        }
+
+        .ai-prose pre {
+            background-color: #0d1117;
+            color: #e6edf3;
+            padding: 0.85rem 0.9rem;
+            border-radius: 0.7rem;
+            overflow-x: auto;
+            margin: 0.7rem 0;
+            border: 1px solid #1e293b;
+            font-size: 0.8rem;
+        }
+
+        .ai-prose pre code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            line-height: 1.55;
+            background: transparent;
+            padding: 0;
+        }
+
+        .ai-prose table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 0.65rem 0;
+            font-size: 0.85em;
+        }
+
+        .ai-prose th,
+        .ai-prose td {
+            border: 1px solid #e2e8f0;
+            padding: 0.4rem 0.55rem;
+            text-align: left;
+        }
+
+        html.dark .ai-prose th,
+        html.dark .ai-prose td {
+            border-color: #334155;
+        }
+
+        .ai-prose th {
+            background-color: #f8fafc;
+            font-weight: 600;
+        }
+
+        html.dark .ai-prose th {
+            background-color: rgba(51, 65, 85, 0.5);
+        }
+
+        .katex-display {
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 0.4rem 0;
+            margin: 0.45rem 0 !important;
+        }
+
+        /* Typing dots */
+        @keyframes bounceDot {
+
+            0%,
+            80%,
+            100% {
+                transform: scale(0.6);
+                opacity: 0.4;
+            }
+
+            40% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .typing-dot {
+            animation: bounceDot 1.4s infinite ease-in-out both;
+        }
+
+        .typing-dot:nth-child(1) {
+            animation-delay: -0.32s;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: -0.16s;
+        }
+
+        /* Safe area */
+        .safe-bottom {
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        /* Streaming cursor */
+        .stream-cursor::after {
+            content: '▍';
+            display: inline-block;
+            animation: pulseRing 1s ease-in-out infinite;
+            color: #6366f1;
+            margin-left: 2px;
+        }
+    </style>
+</head>
+
+<body class="text-slate-800 dark:text-slate-100 h-screen flex flex-col overflow-hidden transition-colors duration-300">
+
+    <!-- ===== Header (2 layers) ===== -->
+    <header class="glass sticky top-0 z-30 border-b border-slate-200/60 dark:border-slate-800/60 shadow-sm">
+        <!-- Layer 1: Brand + actions -->
+        <div class="px-3 py-2.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div
+                    class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 via-violet-600 to-blue-600 text-white flex items-center justify-center shadow-lg shadow-indigo-500/30 shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5" width="18" height="18"
+                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path
+                            d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z" />
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <h1
+                        class="text-sm font-bold bg-gradient-to-r from-slate-900 to-slate-600 dark:from-white dark:to-slate-300 bg-clip-text text-transparent truncate">
+                        AI ผู้ช่วยอเนกประสงค์
+                    </h1>
+                    <p class="text-[10px] text-slate-500 dark:text-slate-400 font-mono truncate">
+                        <span id="headerModelBadge">gemini-2.5-flash</span>
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1 shrink-0">
+                <!-- Dark mode toggle -->
+                <button onclick="toggleDarkMode()" title="โหมดกลางวัน/กลางคืน"
+                    class="p-2 rounded-xl border border-slate-200/80 dark:border-slate-700/80 hover:bg-slate-100/70 dark:hover:bg-slate-800/70 text-slate-600 dark:text-slate-300 transition active:scale-95">
+                    <svg id="themeIconSun" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 hidden" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                    <svg id="themeIconMoon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                </button>
+
+                <!-- History -->
+                <button onclick="openHistorySheet()" title="ประวัติแชท"
+                    class="p-2 rounded-xl border border-slate-200/80 dark:border-slate-700/80 hover:bg-slate-100/70 dark:hover:bg-slate-800/70 text-slate-600 dark:text-slate-300 transition active:scale-95">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                </button>
+
+                <!-- Settings -->
+                <button onclick="openSettingsModal()" title="ตั้งค่า"
+                    class="relative flex items-center gap-1 px-2 py-2 rounded-xl border border-slate-200/80 dark:border-slate-700/80 hover:bg-slate-100/70 dark:hover:bg-slate-800/70 text-slate-600 dark:text-slate-300 transition active:scale-95">
+                    <span id="statusDot"
+                        class="w-2 h-2 rounded-full bg-rose-500 ring-2 ring-rose-200 dark:ring-rose-900/50"></span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path
+                            d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z">
+                        </path>
+                    </svg>
+                </button>
+
+                <!-- Clear -->
+                <button onclick="clearChat()" title="ล้างแชท"
+                    class="p-2 rounded-xl border border-slate-200/80 dark:border-slate-700/80 hover:bg-rose-50 dark:hover:bg-rose-900/30 hover:border-rose-200 dark:hover:border-rose-800 hover:text-rose-600 dark:hover:text-rose-400 text-slate-600 dark:text-slate-300 transition active:scale-95">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="3 6 5 6 21 6"></polyline>
+                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                        <path d="M10 11v6"></path>
+                        <path d="M14 11v6"></path>
+                        <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Layer 2: Mode chips scroll -->
+        <div class="px-3 pb-2.5">
+            <div id="modeChipsRow" class="flex gap-1.5 overflow-x-auto no-scrollbar">
+                <!-- populated by JS -->
+            </div>
+        </div>
+    </header>
+
+    <!-- ===== Settings Modal (Bottom Sheet) ===== -->
+    <div id="settingsModal" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onclick="closeSettingsModal()"></div>
+        <div
+            class="absolute bottom-0 left-0 right-0 max-h-[92vh] glass-strong rounded-t-[1.75rem] shadow-2xl border-t border-slate-200/80 dark:border-slate-700/80 flex flex-col animate-sheet-up safe-bottom">
+            <div class="pt-3 pb-1 flex justify-center shrink-0">
+                <div class="w-11 h-1.5 rounded-full bg-slate-300 dark:bg-slate-600"></div>
+            </div>
+            <div
+                class="px-4 py-3 border-b border-slate-200/60 dark:border-slate-700/60 flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <div
+                        class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/30">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="3"></circle>
+                            <path
+                                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z">
+                            </path>
+                        </svg>
+                    </div>
+                    <h2 class="text-base font-bold">ตั้งค่าทั้งหมด</h2>
+                </div>
+                <button onclick="closeSettingsModal()"
+                    class="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-700/60 transition active:scale-95">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto px-4 py-4 space-y-5">
+                <!-- Mode selection -->
+                <div>
+                    <label
+                        class="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-2 uppercase tracking-wider">🎯
+                        โหมดการใช้งาน</label>
+                    <div id="modeSelectionList" class="space-y-2"></div>
+                </div>
+
+                <!-- API Key -->
+                <div>
+                    <label for="apiKeyInput"
+                        class="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wider">🔑
+                        Gemini API Key</label>
+                    <div class="relative flex items-center">
+                        <input type="password" id="apiKeyInput" placeholder="วาง API Key จาก Google AI Studio..."
+                            class="w-full pl-3 pr-14 py-2.5 text-sm bg-white/70 dark:bg-slate-800/70 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" />
+                        <button type="button" onclick="toggleKeyVisibility()" id="toggleKeyVisBtn"
+                            class="absolute right-2 px-2.5 py-1 text-[11px] font-medium text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-400 rounded-lg transition active:scale-95">แสดง</button>
+                    </div>
+                    <p id="modalStatusText" class="mt-1.5 text-[11px] font-medium text-rose-600 dark:text-rose-400">●
+                        ยังไม่ได้ใส่ API Key</p>
+                </div>
+
+                <!-- Model -->
+                <div>
+                    <label for="modelNameInput"
+                        class="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wider">🤖
+                        ชื่อโมเดล</label>
+                    <input type="text" id="modelNameInput" value="gemini-2.5-flash" placeholder="เช่น gemini-2.5-flash"
+                        class="w-full px-3 py-2.5 text-sm bg-white/70 dark:bg-slate-800/70 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition font-mono" />
+                    <div class="mt-2">
+                        <p class="text-[10px] font-medium text-slate-500 dark:text-slate-400 mb-1.5">เลือกโมเดลแนะนำ:
+                        </p>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button type="button" onclick="selectModelSuggestion('gemini-2.5-flash')"
+                                class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition active:scale-95">gemini-2.5-flash</button>
+                            <button type="button" onclick="selectModelSuggestion('gemini-2.5-pro')"
+                                class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 transition active:scale-95">gemini-2.5-pro</button>
+                            <button type="button" onclick="selectModelSuggestion('gemini-2.0-flash')"
+                                class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 transition active:scale-95">gemini-2.0-flash</button>
+                            <button type="button" onclick="selectModelSuggestion('gemini-2.0-flash-lite')"
+                                class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 transition active:scale-95">gemini-2.0-flash-lite</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Security note -->
+                <div
+                    class="p-3 rounded-xl bg-amber-50/80 dark:bg-amber-900/20 border border-amber-200/80 dark:border-amber-800/60 text-[11px] text-amber-800 dark:text-amber-300 leading-relaxed">
+                    🔒 <strong>ความปลอดภัย:</strong> API Key ถูกบันทึกไว้เฉพาะในเบราว์เซอร์เครื่องนี้ (<code
+                        class="bg-amber-100 dark:bg-amber-900/50 px-1 rounded">localStorage</code>) และส่งตรงไปยัง
+                    Google Gemini API เท่านั้น
+                </div>
+            </div>
+
+            <div
+                class="px-4 py-3 bg-white/50 dark:bg-slate-900/50 border-t border-slate-200/60 dark:border-slate-700/60 flex items-center gap-2 shrink-0">
+                <button type="button" onclick="closeSettingsModal()"
+                    class="flex-1 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 transition active:scale-95">ยกเลิก</button>
+                <button type="button" onclick="saveSettings()"
+                    class="flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 shadow-lg shadow-indigo-500/30 transition active:scale-95">บันทึก</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== History Sheet ===== -->
+    <div id="historySheet" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onclick="closeHistorySheet()"></div>
+        <div
+            class="absolute bottom-0 left-0 right-0 max-h-[85vh] glass-strong rounded-t-[1.75rem] shadow-2xl border-t border-slate-200/80 dark:border-slate-700/80 flex flex-col animate-sheet-up safe-bottom">
+            <div class="pt-3 pb-1 flex justify-center shrink-0">
+                <div class="w-11 h-1.5 rounded-full bg-slate-300 dark:bg-slate-600"></div>
+            </div>
+            <div
+                class="px-4 py-3 border-b border-slate-200/60 dark:border-slate-700/60 flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <div
+                        class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/30">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <polyline points="12 6 12 12 16 14"></polyline>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="text-base font-bold">ประวัติแชท</h2>
+                        <p id="historyCountText" class="text-[10px] text-slate-500 dark:text-slate-400">0 รายการ</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1">
+                    <button onclick="clearAllHistory()" title="ลบทั้งหมด"
+                        class="px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-900/30 border border-rose-200 dark:border-rose-800 hover:bg-rose-100 dark:hover:bg-rose-900/50 transition active:scale-95">ลบทั้งหมด</button>
+                    <button onclick="closeHistorySheet()"
+                        class="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-700/60 transition active:scale-95">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            <div class="flex-1 overflow-y-auto px-4 py-3">
+                <div id="historyList" class="space-y-2.5"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toastBox" class="fixed top-24 left-1/2 -translate-x-1/2 z-[60] hidden pointer-events-none">
+        <div id="toastContent"
+            class="px-4 py-2 rounded-xl bg-slate-900/95 dark:bg-white/95 text-white dark:text-slate-900 text-xs font-medium shadow-xl">
+        </div>
+    </div>
+
+    <!-- ===== Chat Area ===== -->
+    <main id="chatContainer" class="flex-1 overflow-y-auto px-3 py-4">
+        <div class="max-w-3xl mx-auto space-y-4" id="messagesList">
+            <!-- Hero Welcome -->
+            <div id="welcomeScreen" class="py-6 space-y-6 animate-fade-up">
+                <div class="relative text-center">
+                    <div
+                        class="absolute inset-0 bg-gradient-to-br from-indigo-500/15 via-transparent to-blue-500/15 rounded-3xl blur-2xl">
+                    </div>
+                    <div class="relative">
+                        <div id="welcomeIconBox"
+                            class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-indigo-600 via-violet-600 to-blue-600 text-white flex items-center justify-center shadow-xl shadow-indigo-500/30 text-3xl">
+                            ✨
+                        </div>
+                        <span id="welcomeModeBadge"
+                            class="inline-block mt-4 px-3 py-1 rounded-full text-[10px] font-semibold bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
+                            โหมด: ทั่วไป
+                        </span>
+                        <h2 id="welcomeTitle"
+                            class="mt-3 text-xl font-bold bg-gradient-to-r from-slate-900 to-slate-600 dark:from-white dark:to-slate-300 bg-clip-text text-transparent">
+                            สวัสดีครับ 👋
+                        </h2>
+                        <p id="welcomeSubtitle"
+                            class="mt-2 text-xs text-slate-500 dark:text-slate-400 leading-relaxed max-w-xl mx-auto px-2">
+                            วันนี้ให้ผมช่วยเรื่องอะไรดี?
+                        </p>
+                    </div>
+                </div>
+
+                <div class="max-w-2xl mx-auto px-1">
+                    <p
+                        class="text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2.5 text-center">
+                        ✨ ตัวอย่างคำถามแนะนำ
+                    </p>
+                    <div id="samplePromptsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-left">
+                        <!-- populated by JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ===== Input Area ===== -->
+    <footer class="glass border-t border-slate-200/60 dark:border-slate-800/60 p-2.5 safe-bottom">
+        <div class="max-w-3xl mx-auto">
+            <!-- Image preview -->
+            <div id="imagePreviewContainer"
+                class="hidden mb-2 p-2 rounded-xl bg-white/70 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 inline-flex items-center gap-2.5 animate-fade-up">
+                <img id="imagePreview" src="" alt="รูปภาพที่แนบ"
+                    class="w-12 h-12 object-cover rounded-lg border border-slate-300 dark:border-slate-600" />
+                <div class="text-[11px] text-slate-600 dark:text-slate-300 pr-1">
+                    <p class="font-medium text-slate-800 dark:text-slate-100 truncate max-w-[140px]" id="imageFileName">
+                        image.png</p>
+                    <p class="text-slate-500 dark:text-slate-400">พร้อมส่งให้ AI</p>
+                </div>
+                <button onclick="removeAttachedImage()" title="ลบรูปภาพ"
+                    class="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 hover:text-rose-600 transition active:scale-95">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Input box -->
+            <div
+                class="flex items-end gap-1.5 bg-white/80 dark:bg-slate-800/80 border border-slate-300 dark:border-slate-700 rounded-2xl p-1.5 focus-within:ring-2 focus-within:ring-indigo-500/60 focus-within:border-indigo-500 transition shadow-sm">
+                <input type="file" id="imageInput" accept="image/*" class="hidden"
+                    onchange="handleImageUpload(event)" />
+                <button type="button" onclick="document.getElementById('imageInput').click()" title="อัปโหลดรูปภาพ"
+                    class="p-2 rounded-xl text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 transition shrink-0 active:scale-95">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                        <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                        <polyline points="21 15 16 10 5 21"></polyline>
+                    </svg>
+                </button>
+
+                <textarea id="promptInput" rows="1" placeholder="พิมพ์คำถาม... (Enter เพื่อส่ง)"
+                    class="flex-1 bg-transparent resize-none outline-none text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 max-h-28 py-1.5 px-1"
+                    oninput="autoResize(this)" onkeydown="handleKeyDown(event)"></textarea>
+
+                <button id="sendBtn" onclick="sendMessage()"
+                    class="p-2 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 disabled:from-slate-300 disabled:to-slate-300 dark:disabled:from-slate-700 dark:disabled:to-slate-700 disabled:cursor-not-allowed text-white transition shrink-0 shadow-lg shadow-indigo-500/30 active:scale-95"
+                    title="ส่งข้อความ">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="22" y1="2" x2="11" y2="13"></line>
+                        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // ===== Storage Keys (NO hardcoded API key — security) =====
+        const STORAGE_KEY_API = 'gemini_omni_api_key';
+        const STORAGE_KEY_MODEL = 'gemini_omni_model_name';
+        const STORAGE_KEY_MODE = 'gemini_omni_active_mode';
+        const STORAGE_KEY_HISTORY = 'gemini_omni_chat_history';
+        const STORAGE_KEY_THEME = 'gemini_omni_theme';
+        const DEFAULT_MODEL = 'gemini-2.5-flash';
+
+        function getActiveApiKey() {
+            return (localStorage.getItem(STORAGE_KEY_API) || '').trim();
+        }
+
+        // ===== MODES =====
+        const MODES = {
+            general: {
+                id: 'general', label: 'ทั่วไป (ตอบได้ทุกเรื่อง)', shortLabel: 'ทั่วไป', icon: '✨',
+                gradient: 'from-indigo-600 to-blue-600',
+                title: 'สวัสดีครับ! วันนี้ให้ผมช่วยเรื่องอะไรดี?',
+                subtitle: 'ถามคำถามได้ทุกเรื่อง ทั้งความรู้ทั่วไป วางแผนท่องเที่ยว สรุปเนื้อหา หรือปรึกษาไอเดียต่างๆ ได้เลยครับ',
+                placeholder: 'พิมพ์คำถามทั่วไปของคุณที่นี่...',
+                systemInstruction: 'คุณคือผู้ช่วย AI อัจฉริยะที่ใจดี เป็นกันเอง และรอบรู้ สามารถตอบคำถามได้ทุกเรื่องเป็นภาษาไทยอย่างชัดเจน กระชับ เข้าใจง่าย และเป็นประโยชน์ หากมีการยกตัวอย่างหรือจัดรูปแบบ ให้ใช้ Markdown เพื่อให้อ่านง่ายเสมอ',
+                prompts: [
+                    'ช่วยวางแผนเที่ยวเชียงใหม่ 3 วัน 2 คืน แบบประหยัดงบหน่อยครับ',
+                    'แนะนำวิธีบริหารเวลาสำหรับการทำงานและการเรียนให้มีประสิทธิภาพ',
+                    'อธิบายเรื่อง AI และ Machine Learning ให้คนทั่วไปเข้าใจง่ายๆ',
+                    'ช่วยคิดไอเดียเมนูอาหารมื้อง่ายๆ ทำกินเองได้ที่บ้าน 5 เมนู'
+                ]
+            },
+            math: {
+                id: 'math', label: 'แก้โจทย์คณิตศาสตร์', shortLabel: 'คณิตศาสตร์', icon: '📐',
+                gradient: 'from-violet-600 to-indigo-600',
+                title: 'มีโจทย์คณิตศาสตร์อะไรให้ช่วยไหมครับ?',
+                subtitle: 'พิมพ์สมการ โจทย์ปัญหา หรืออัปโหลดรูปภาพใบงานเข้ามาได้เลย AI จะแสดงวิธีทำทีละขั้นตอนอย่างละเอียด',
+                placeholder: 'พิมพ์โจทย์คณิตศาสตร์ที่นี่ เช่น x^2 - 5x + 6 = 0...',
+                systemInstruction: `คุณคือครูสอนคณิตศาสตร์ AI ที่เชี่ยวชาญและอธิบายภาษาไทยเข้าใจง่ายสำหรับนักเรียน
+กฎการตอบ:
+1. วิเคราะห์โจทย์และแสดงวิธีทำทีละขั้นตอนอย่างละเอียด (Step-by-step)
+2. ใช้รูปแบบ LaTeX เสมอสำหรับสัญลักษณ์และสมการคณิตศาสตร์ โดยใช้ $...$ สำหรับสูตรในบรรทัด และ $$...$$ สำหรับสมการแยกบรรทัด
+3. สรุปคำตอบสุดท้ายให้ชัดเจนในหัวข้อ "**คำตอบสุดท้าย:**"
+4. หากได้รับรูปภาพโจทย์ ให้อ่านโจทย์จากรูปภาพทวนสั้นๆ ก่อนแล้วจึงแสดงวิธีทำอย่างละเอียด`,
+                prompts: [
+                    'แก้สมการ $x^2 - 5x + 6 = 0$ พร้อมอธิบายวิธีทำ',
+                    'ซื้อเสื้อ 3 ตัว ราคาตัวละ 250 บาท ลด 20% ต้องจ่ายกี่บาท?',
+                    'หาอนุพันธ์ของ $f(x) = 3x^3 - 4x + 7$',
+                    'สามเหลี่ยมมุมฉากมีด้านประกอบมุมฉากยาว 6 ซม. และ 8 ซม. ด้านตรงข้ามมุมฉากยาวเท่าไร?'
+                ]
+            },
+            coding: {
+                id: 'coding', label: 'เขียนโค้ด & เทคนิค', shortLabel: 'เขียนโค้ด', icon: '💻',
+                gradient: 'from-slate-800 to-indigo-900',
+                title: 'อยากให้ช่วยเขียนโค้ดหรือแก้บั๊กอะไรดีครับ?',
+                subtitle: 'รองรับทุกภาษา เช่น HTML, CSS, JavaScript, Python, SQL พร้อมคำอธิบายทีละบรรทัดและโค้ดที่นำไปรันต่อได้ทันที',
+                placeholder: 'อธิบายโปรแกรมที่อยากสร้าง หรือวางโค้ดที่ติดปัญหา...',
+                systemInstruction: 'คุณคือวิศวกรซอฟต์แวร์อาวุโส (Senior Developer) ที่เชี่ยวชาญการเขียนโค้ดและอธิบายเรื่องเทคนิคเป็นภาษาไทย ให้เขียนโค้ดที่สะอาด ปลอดภัย มีคอมเมนต์อธิบายชัดเจน และใช้ Markdown code block พร้อมระบุชื่อภาษาเสมอ',
+                prompts: [
+                    'ช่วยเขียนโค้ด Python ดึงข้อมูลจาก API และแปลงเป็นไฟล์ CSV',
+                    'อธิบายความแตกต่างระหว่าง let, const และ var ใน JavaScript',
+                    'ช่วยเขียนหน้าเว็บฟอร์มล็อกอินสวยๆ ด้วย HTML + Tailwind CSS',
+                    'สอนวิธีใช้ SQL JOIN แบบเข้าใจง่ายพร้อมตัวอย่างตาราง'
+                ]
+            },
+            translate: {
+                id: 'translate', label: 'แปลภาษา & เขียนงาน', shortLabel: 'แปลภาษา', icon: '🌐',
+                gradient: 'from-blue-600 to-cyan-600',
+                title: 'ให้ผมช่วยแปลภาษาหรือร่างข้อความอะไรดีครับ?',
+                subtitle: 'แปลไทย-อังกฤษ และภาษาอื่นๆ อย่างเป็นธรรมชาติ ช่วยร่างอีเมล แคปชันโซเชียล หรือขัดเกลาสำนวนภาษาไทยให้สละสลวย',
+                placeholder: 'วางข้อความที่ต้องการแปล หรือบอกหัวข้อที่ต้องการให้ช่วยเขียน...',
+                systemInstruction: 'คุณคือนักแปลภาษาและนักเขียนมืออาชีพ ให้แปลภาษาไทย-อังกฤษ หรือภาษาอื่นๆ อย่างเป็นธรรมชาติ ตรงความหมาย และเหมาะกับบริบท รวมถึงช่วยร่างอีเมล บทความ และปรับปรุงภาษาให้สละสลวยตามที่ผู้ใช้ร้องขอ',
+                prompts: [
+                    'ช่วยแปลข้อความนี้เป็นภาษาอังกฤษแบบสุภาพ: "ขอเลื่อนนัดประชุมเป็นวันพรุ่งนี้เวลา 10:00 น."',
+                    'ช่วยร่างอีเมลสมัครงานตำแหน่ง Marketing แบบเป็นมืออาชีพ',
+                    'ช่วยคิดแคปชันโปรโมทร้านกาแฟเปิดใหม่ 5 แบบ สั้นๆ น่ากดไลก์',
+                    'ช่วยขัดเกลาประโยคภาษาไทยต่อไปนี้ให้ดูเป็นทางการมากขึ้น'
+                ]
+            }
+        };
+
+        // ===== State =====
+        let currentModeId = localStorage.getItem(STORAGE_KEY_MODE) || 'general';
+        if (!MODES[currentModeId]) currentModeId = 'general';
+        let chatHistory = [];
+        let conversationHistory = [];
+        let attachedImageBase64 = null;
+        let attachedImageMime = null;
+        let isGenerating = false;
+        let abortController = null;
+
+        function loadConversationHistory() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY_HISTORY);
+                if (saved) conversationHistory = JSON.parse(saved);
+            } catch (e) {conversationHistory = [];}
+        }
+        function saveConversationHistory() {
+            try {localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(conversationHistory));} catch (e) { }
+        }
+
+        // ===== Theme =====
+        function applyTheme(theme) {
+            const isDark = theme === 'dark';
+            document.documentElement.classList.toggle('dark', isDark);
+            document.getElementById('themeIconSun').classList.toggle('hidden', !isDark);
+            document.getElementById('themeIconMoon').classList.toggle('hidden', isDark);
+            localStorage.setItem(STORAGE_KEY_THEME, theme);
+        }
+        function toggleDarkMode() {
+            const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+            applyTheme(next);
+        }
+
+        // ===== Marked =====
+        marked.setOptions({
+            breaks: true,
+            gfm: true,
+            highlight: function (code, lang) {
+                if (lang && hljs.getLanguage(lang)) {
+                    try {return hljs.highlight(code, {language: lang}).value;} catch (_) { }
+                }
+                try {return hljs.highlightAuto(code).value;} catch (_) { }
+                return code;
+            }
+        });
+
+        // ===== Init =====
+        window.addEventListener('DOMContentLoaded', () => {
+            // Theme: saved or system preference
+            const savedTheme = localStorage.getItem(STORAGE_KEY_THEME);
+            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            applyTheme(savedTheme || (prefersDark ? 'dark' : 'light'));
+
+            const activeKey = getActiveApiKey();
+            const savedModel = localStorage.getItem(STORAGE_KEY_MODEL) || DEFAULT_MODEL;
+            document.getElementById('apiKeyInput').value = activeKey;
+            document.getElementById('modelNameInput').value = savedModel;
+            document.getElementById('headerModelBadge').textContent = savedModel;
+            updateConnectionStatus(activeKey);
+
+            loadConversationHistory();
+            renderModeChips();
+            applyModeUI(currentModeId);
+
+            if (!activeKey) openSettingsModal();
+        });
+
+        // ===== Mode chips (header) =====
+        function renderModeChips() {
+            const row = document.getElementById('modeChipsRow');
+            row.innerHTML = '';
+            Object.values(MODES).forEach(mode => {
+                const isActive = mode.id === currentModeId;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => {switchMode(mode.id);};
+                btn.className = `mode-chip ${isActive ? 'active' : 'bg-white/70 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-indigo-50 dark:hover:bg-indigo-900/30'} px-3 py-1.5 rounded-full text-[11px] font-medium whitespace-nowrap shrink-0 active:scale-95`;
+                btn.innerHTML = `${mode.icon} ${mode.shortLabel}`;
+                row.appendChild(btn);
+            });
+        }
+
+        // ===== Mode selection (settings) =====
+        function renderModeSelectionList() {
+            const container = document.getElementById('modeSelectionList');
+            container.innerHTML = '';
+            Object.values(MODES).forEach(mode => {
+                const isActive = mode.id === currentModeId;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => {switchMode(mode.id); renderModeSelectionList();};
+                btn.className = `w-full flex items-center gap-3 p-3 rounded-xl border text-left transition active:scale-[0.99] ${isActive
+                    ? 'bg-indigo-50 dark:bg-indigo-900/40 border-indigo-400 dark:border-indigo-700 ring-2 ring-indigo-300/50 dark:ring-indigo-700/50'
+                    : 'bg-white/70 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 hover:border-indigo-300 dark:hover:border-indigo-700 hover:bg-slate-50 dark:hover:bg-slate-800'}`;
+                btn.innerHTML = `
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br ${mode.gradient} text-white flex items-center justify-center text-lg shrink-0 shadow-md">
+                        ${mode.icon}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-semibold ${isActive ? 'text-indigo-700 dark:text-indigo-300' : 'text-slate-800 dark:text-slate-100'}">${mode.label}</p>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${mode.subtitle}</p>
+                    </div>
+                    ${isActive ? '<span class="text-indigo-600 dark:text-indigo-400 text-lg shrink-0">✓</span>' : ''}
+                `;
+                container.appendChild(btn);
+            });
+        }
+
+        function switchMode(modeId) {
+            if (!MODES[modeId] || modeId === currentModeId) return;
+            currentModeId = modeId;
+            localStorage.setItem(STORAGE_KEY_MODE, modeId);
+            renderModeChips();
+            applyModeUI(modeId);
+            showToast(`เปลี่ยนเป็นโหมด: ${MODES[modeId].shortLabel}`);
+        }
+
+        function applyModeUI(modeId) {
+            const mode = MODES[modeId];
+            document.getElementById('promptInput').placeholder = mode.placeholder;
+
+            const iconBox = document.getElementById('welcomeIconBox');
+            iconBox.className = `w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br ${mode.gradient} text-white flex items-center justify-center shadow-xl shadow-indigo-500/30 text-3xl`;
+            iconBox.textContent = mode.icon;
+
+            document.getElementById('welcomeModeBadge').textContent = `โหมด: ${mode.label}`;
+            document.getElementById('welcomeTitle').textContent = mode.title;
+            document.getElementById('welcomeSubtitle').textContent = mode.subtitle;
+
+            const grid = document.getElementById('samplePromptsGrid');
+            grid.innerHTML = '';
+            mode.prompts.forEach((promptText, idx) => {
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.onclick = () => useSamplePrompt(promptText);
+                card.className = 'group p-3.5 rounded-xl bg-white/80 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 dark:hover:border-indigo-600 hover:bg-indigo-50/60 dark:hover:bg-indigo-900/30 transition shadow-sm text-xs text-slate-700 dark:text-slate-200 flex items-start gap-2.5 text-left active:scale-[0.98]';
+                card.innerHTML = `
+                    <span class="text-indigo-600 dark:text-indigo-400 font-bold text-[10px] mt-0.5 shrink-0">0${idx + 1}</span>
+                    <span class="leading-relaxed flex-1">${escapeHtml(promptText)}</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-slate-400 group-hover:text-indigo-500 group-hover:translate-x-0.5 transition shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline>
+                    </svg>
+                `;
+                grid.appendChild(card);
+            });
+            renderMath(grid);
+        }
+
+        // ===== Settings =====
+        function openSettingsModal() {
+            const activeKey = getActiveApiKey();
+            const savedModel = localStorage.getItem(STORAGE_KEY_MODEL) || DEFAULT_MODEL;
+            document.getElementById('apiKeyInput').value = activeKey;
+            document.getElementById('modelNameInput').value = savedModel;
+            updateConnectionStatus(activeKey);
+            renderModeSelectionList();
+            document.getElementById('settingsModal').classList.remove('hidden');
+        }
+        function closeSettingsModal() {
+            document.getElementById('settingsModal').classList.add('hidden');
+        }
+        function selectModelSuggestion(modelName) {
+            document.getElementById('modelNameInput').value = modelName;
+        }
+        function toggleKeyVisibility() {
+            const input = document.getElementById('apiKeyInput');
+            const btn = document.getElementById('toggleKeyVisBtn');
+            if (input.type === 'password') {input.type = 'text'; btn.textContent = 'ซ่อน';}
+            else {input.type = 'password'; btn.textContent = 'แสดง';}
+        }
+        function saveSettings() {
+            const key = document.getElementById('apiKeyInput').value.trim();
+            const model = document.getElementById('modelNameInput').value.trim() || DEFAULT_MODEL;
+            localStorage.setItem(STORAGE_KEY_API, key);
+            localStorage.setItem(STORAGE_KEY_MODEL, model);
+            document.getElementById('headerModelBadge').textContent = model;
+            updateConnectionStatus(key);
+            closeSettingsModal();
+            showToast(key ? `บันทึกการตั้งค่าแล้ว` : `กรุณาใส่ API Key เพื่อเริ่มใช้งาน`);
+        }
+        function updateConnectionStatus(key) {
+            const dot = document.getElementById('statusDot');
+            const modalText = document.getElementById('modalStatusText');
+            if (key && key.length > 5) {
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-emerald-200 dark:ring-emerald-900/50';
+                modalText.className = 'mt-1.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400';
+                modalText.textContent = '● พร้อมใช้งาน';
+            } else {
+                dot.className = 'w-2 h-2 rounded-full bg-rose-500 ring-2 ring-rose-200 dark:ring-rose-900/50';
+                modalText.className = 'mt-1.5 text-[11px] font-medium text-rose-600 dark:text-rose-400';
+                modalText.textContent = '● ยังไม่ได้ใส่ API Key';
+            }
+        }
+
+        // ===== History =====
+        function openHistorySheet() {renderHistoryList(); document.getElementById('historySheet').classList.remove('hidden');}
+        function closeHistorySheet() {document.getElementById('historySheet').classList.add('hidden');}
+        function renderHistoryList() {
+            const list = document.getElementById('historyList');
+            const countText = document.getElementById('historyCountText');
+            if (conversationHistory.length === 0) {
+                countText.textContent = '0 รายการ';
+                list.innerHTML = `
+                    <div class="text-center py-10">
+                        <div class="text-3xl mb-2">📭</div>
+                        <p class="text-sm text-slate-500 dark:text-slate-400">ยังไม่มีประวัติการแชท</p>
+                        <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-1">เริ่มสนทนากับ AI แล้วประวัติจะแสดงที่นี่</p>
+                    </div>`;
+                return;
+            }
+            countText.textContent = `${conversationHistory.length} รายการ`;
+            list.innerHTML = '';
+            [...conversationHistory].reverse().forEach(item => {
+                const mode = MODES[item.modeId] || MODES.general;
+                const date = new Date(item.timestamp);
+                const timeStr = date.toLocaleString('th-TH', {day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit'});
+                const card = document.createElement('div');
+                card.className = 'bg-white/80 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl p-3 shadow-sm animate-fade-up';
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-2 mb-1.5">
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-xs">${mode.icon}</span>
+                            <span class="text-[10px] font-medium text-slate-500 dark:text-slate-400">${mode.shortLabel}</span>
+                            <span class="text-[10px] text-slate-300 dark:text-slate-600">•</span>
+                            <span class="text-[10px] text-slate-400 dark:text-slate-500">${timeStr}</span>
+                        </div>
+                        <button onclick="deleteHistoryItem('${item.id}')" title="ลบรายการนี้"
+                            class="p-1 rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/30 transition active:scale-95">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="3 6 5 6 21 6"></polyline>
+                                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                                <path d="M10 11v6"></path><path d="M14 11v6"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    <p class="text-xs font-medium text-slate-800 dark:text-slate-100 mb-1 line-clamp-2">${escapeHtml(item.userText)}</p>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2">${escapeHtml(item.aiText)}</p>
+                `;
+                list.appendChild(card);
+            });
+        }
+        function deleteHistoryItem(id) {
+            conversationHistory = conversationHistory.filter(item => item.id !== id);
+            saveConversationHistory();
+            renderHistoryList();
+            showToast('ลบรายการแล้ว');
+        }
+        function clearAllHistory() {
+            if (conversationHistory.length === 0) {showToast('ไม่มีประวัติให้ลบ'); return;}
+            if (!confirm('ต้องการลบประวัติแชททั้งหมดหรือไม่?')) return;
+            conversationHistory = [];
+            saveConversationHistory();
+            renderHistoryList();
+            showToast('ลบประวัติทั้งหมดแล้ว');
+        }
+
+        // ===== Helpers =====
+        function showToast(message) {
+            const box = document.getElementById('toastBox');
+            const content = document.getElementById('toastContent');
+            content.textContent = message;
+            box.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => box.classList.add('hidden'), 2400);
+        }
+        function escapeHtml(text) {
+            return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+        function autoResize(el) {
+            el.style.height = 'auto';
+            el.style.height = Math.min(el.scrollHeight, 112) + 'px';
+        }
+        function handleKeyDown(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {e.preventDefault(); sendMessage();}
+        }
+        function useSamplePrompt(text) {
+            const input = document.getElementById('promptInput');
+            input.value = text;
+            autoResize(input);
+            sendMessage();
+        }
+
+        // ===== Image =====
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            if (!file.type.startsWith('image/')) {showToast('กรุณาเลือกไฟล์รูปภาพเท่านั้น'); return;}
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const dataUrl = e.target.result;
+                attachedImageMime = file.type;
+                attachedImageBase64 = dataUrl.split(',')[1];
+                document.getElementById('imagePreview').src = dataUrl;
+                document.getElementById('imageFileName').textContent = file.name;
+                document.getElementById('imagePreviewContainer').classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+        function removeAttachedImage() {
+            attachedImageBase64 = null;
+            attachedImageMime = null;
+            document.getElementById('imageInput').value = '';
+            document.getElementById('imagePreviewContainer').classList.add('hidden');
+        }
+
+        // ===== Clear chat =====
+        function clearChat() {
+            if (chatHistory.length === 0) {showToast('ไม่มีข้อความให้ล้าง'); return;}
+            chatHistory = [];
+            const list = document.getElementById('messagesList');
+            const welcome = document.getElementById('welcomeScreen');
+            list.innerHTML = '';
+            list.appendChild(welcome);
+            welcome.classList.remove('hidden');
+            showToast('ล้างแชทและเริ่มใหม่แล้ว');
+        }
+
+        // ===== Math & copy =====
+        function renderMath(element) {
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(element, {
+                    delimiters: [
+                        {left: '$$', right: '$$', display: true},
+                        {left: '$', right: '$', display: false},
+                        {left: '\\(', right: '\\)', display: false},
+                        {left: '\\[', right: '\\]', display: true}
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+        function copyText(text, btnEl) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                const original = btnEl.innerHTML;
+                btnEl.innerHTML = '✓ คัดลอกแล้ว';
+                setTimeout(() => {btnEl.innerHTML = original;}, 1800);
+            } catch (err) {showToast('ไม่สามารถคัดลอกข้อความได้');}
+            document.body.removeChild(textarea);
+        }
+        function scrollToBottom() {
+            const container = document.getElementById('chatContainer');
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // ===== Messages =====
+        function appendUserMessage(text, imageUrl) {
+            const welcome = document.getElementById('welcomeScreen');
+            if (welcome) welcome.classList.add('hidden');
+            const list = document.getElementById('messagesList');
+            const wrapper = document.createElement('div');
+            wrapper.className = 'flex justify-end items-start gap-2 animate-fade-up';
+            const imgHtml = imageUrl
+                ? `<img src="${imageUrl}" alt="รูปภาพที่แนบ" class="max-w-[180px] rounded-xl mb-2 border border-white/30 shadow-sm" />`
+                : '';
+            const safeText = escapeHtml(text).replace(/\n/g, '<br/>');
+            wrapper.innerHTML = `
+                <div class="max-w-[85%] user-bubble text-white px-4 py-2.5">
+                    ${imgHtml}
+                    <div class="text-sm leading-relaxed">${safeText}</div>
+                </div>
+            `;
+            list.appendChild(wrapper);
+            renderMath(wrapper);
+            scrollToBottom();
+        }
+
+        function appendLoadingMessage() {
+            const list = document.getElementById('messagesList');
+            const mode = MODES[currentModeId];
+            const wrapper = document.createElement('div');
+            wrapper.id = 'loadingBubble';
+            wrapper.className = 'flex items-start gap-2.5 animate-fade-up';
+            wrapper.innerHTML = `
+                <div class="ai-avatar-ring rounded-xl shrink-0 mt-0.5">
+                    <div class="w-7 h-7 rounded-[0.6rem] bg-gradient-to-br ${mode.gradient} text-white flex items-center justify-center text-xs">
+                        ${mode.icon}
+                    </div>
+                </div>
+                <div class="ai-bubble px-3.5 py-2.5 flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                    <span>AI กำลังคิด</span>
+                    <span class="flex items-center gap-1">
+                        <span class="w-1.5 h-1.5 bg-indigo-500 rounded-full typing-dot"></span>
+                        <span class="w-1.5 h-1.5 bg-violet-500 rounded-full typing-dot"></span>
+                        <span class="w-1.5 h-1.5 bg-cyan-500 rounded-full typing-dot"></span>
+                    </span>
+                </div>
+            `;
+            list.appendChild(wrapper);
+            scrollToBottom();
+        }
+
+        // Create empty AI message container for streaming
+        function createAIMessageContainer() {
+            const loading = document.getElementById('loadingBubble');
+            if (loading) loading.remove();
+            const mode = MODES[currentModeId];
+            const list = document.getElementById('messagesList');
+            const wrapper = document.createElement('div');
+            wrapper.className = 'flex items-start gap-2.5 animate-fade-up';
+            wrapper.innerHTML = `
+                <div class="ai-avatar-ring rounded-xl shrink-0 mt-0.5">
+                    <div class="w-7 h-7 rounded-[0.6rem] bg-gradient-to-br ${mode.gradient} text-white flex items-center justify-center text-xs">
+                        ${mode.icon}
+                    </div>
+                </div>
+                <div class="max-w-[85%] ai-bubble px-4 py-3 overflow-hidden">
+                    <div class="ai-prose text-sm text-slate-700 dark:text-slate-200 stream-cursor"></div>
+                    <div class="mt-2.5 pt-2 border-t border-slate-200/70 dark:border-slate-700/70 flex items-center justify-between gap-2">
+                        <span class="text-[10px] text-slate-400 dark:text-slate-500">${mode.shortLabel}</span>
+                        <button class="copy-btn text-[10px] text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium px-2 py-1 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900/30 transition active:scale-95">คัดลอก</button>
+                    </div>
+                </div>
+            `;
+            list.appendChild(wrapper);
+            scrollToBottom();
+            return wrapper;
+        }
+
+        // Update live streaming content
+        function updateAIMessageLive(wrapper, fullText) {
+            const prose = wrapper.querySelector('.ai-prose');
+            if (!prose) return;
+            prose.innerHTML = marked.parse(fullText);
+            renderMath(prose);
+            scrollToBottom();
+        }
+
+        function finalizeAIMessage(wrapper, fullText, isError = false) {
+            const prose = wrapper.querySelector('.ai-prose');
+            if (prose) prose.classList.remove('stream-cursor');
+            if (isError && prose) {
+                prose.innerHTML = `<p class="text-rose-600 dark:text-rose-400 font-medium text-sm">${escapeHtml(fullText)}</p>`;
+            }
+            const copyBtn = wrapper.querySelector('.copy-btn');
+            if (copyBtn && !isError) {
+                copyBtn.addEventListener('click', () => copyText(fullText, copyBtn));
+            }
+        }
+
+        // ===== Friendly Thai Error =====
+        function formatFriendlyError(status, rawMsg) {
+            const lower = (rawMsg || '').toLowerCase();
+            if (lower.includes('high demand') || status === 503 || status === 429) {
+                return 'โมเดลกำลังมีผู้ใช้งานจำนวนมาก กรุณารอสักครู่แล้วกดส่งใหม่ หรือสลับไปใช้โมเดลอื่นในหน้าตั้งค่าครับ';
+            }
+            if (lower.includes('api key') || status === 403 || (status === 400 && lower.includes('key'))) {
+                return 'API Key ไม่ถูกต้องหรือไม่มีสิทธิ์ใช้งาน กรุณาตรวจสอบคีย์ในหน้า "ตั้งค่า" อีกครั้งครับ';
+            }
+            if (lower.includes('not found') || status === 404 || lower.includes('no longer available')) {
+                return `ไม่พบโมเดลนี้ (${rawMsg}) กรุณาเปลี่ยนชื่อโมเดลในหน้า "ตั้งค่า"`;
+            }
+            return `ไม่สามารถเชื่อมต่อ Gemini API ได้: ${rawMsg}`;
+        }
+
+        // ===== Send with Streaming =====
+        async function sendMessage() {
+            if (isGenerating) return;
+            const input = document.getElementById('promptInput');
+            const text = input.value.trim();
+            const apiKey = getActiveApiKey();
+            const modelName = (localStorage.getItem(STORAGE_KEY_MODEL) || DEFAULT_MODEL).trim();
+            const activeMode = MODES[currentModeId];
+
+            if (!text && !attachedImageBase64) return;
+            if (!apiKey) {
+                openSettingsModal();
+                showToast('กรุณากรอก Gemini API Key ก่อนเริ่มใช้งาน');
+                return;
+            }
+
+            const currentImgBase64 = attachedImageBase64;
+            const currentImgMime = attachedImageMime;
+            const currentImgUrl = currentImgBase64 ? document.getElementById('imagePreview').src : null;
+            const displayPrompt = text || 'ช่วยดูรูปภาพนี้และอธิบายรายละเอียดให้หน่อยครับ';
+
+            appendUserMessage(displayPrompt, currentImgUrl);
+            input.value = '';
+            input.style.height = 'auto';
+            removeAttachedImage();
+
+            const userParts = [];
+            if (currentImgBase64 && currentImgMime) {
+                userParts.push({inlineData: {mimeType: currentImgMime, data: currentImgBase64}});
+            }
+            userParts.push({text: displayPrompt});
+            chatHistory.push({role: 'user', parts: userParts});
+
+            isGenerating = true;
+            document.getElementById('sendBtn').disabled = true;
+            appendLoadingMessage();
+
+            abortController = new AbortController();
+
+            try {
+                // alt=sse for streaming
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(apiKey)}`;
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    signal: abortController.signal,
+                    body: JSON.stringify({
+                        systemInstruction: {parts: [{text: activeMode.systemInstruction}]},
+                        contents: chatHistory
+                    })
+                });
+
+                if (!response.ok) {
+                    let errMsg = `HTTP ${response.status}`;
+                    try {
+                        const errData = await response.json();
+                        errMsg = errData?.error?.message || errMsg;
+                    } catch (_) { }
+                    chatHistory.pop();
+                    throw new Error(formatFriendlyError(response.status, errMsg));
+                }
+
+                // Switch loading -> live container
+                const aiWrapper = createAIMessageContainer();
+                let fullText = '';
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                let buffer = '';
+
+                while (true) {
+                    const {value, done} = await reader.read();
+                    if (done) break;
+                    buffer += decoder.decode(value, {stream: true});
+                    const lines = buffer.split('\n');
+                    buffer = lines.pop() || '';
+                    for (const line of lines) {
+                        const trimmed = line.trim();
+                        if (!trimmed.startsWith('data:')) continue;
+                        const dataStr = trimmed.slice(5).trim();
+                        if (!dataStr || dataStr === '[DONE]') continue;
+                        try {
+                            const json = JSON.parse(dataStr);
+                            const delta = json?.candidates?.[0]?.content?.parts
+                                ?.map(p => p.text || '').join('') || '';
+                            if (delta) {
+                                fullText += delta;
+                                updateAIMessageLive(aiWrapper, fullText);
+                            }
+                        } catch (e) { /* skip malformed chunk */}
+                    }
+                }
+
+                if (!fullText) {
+                    chatHistory.pop();
+                    throw new Error('AI ไม่ได้ส่งข้อความตอบกลับ กรุณาลองใหม่อีกครั้งครับ');
+                }
+
+                finalizeAIMessage(aiWrapper, fullText);
+                chatHistory.push({role: 'model', parts: [{text: fullText}]});
+
+                conversationHistory.push({
+                    id: 'conv_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6),
+                    modeId: currentModeId,
+                    userText: displayPrompt,
+                    aiText: fullText,
+                    timestamp: Date.now(),
+                    imageUrl: currentImgUrl || null
+                });
+                saveConversationHistory();
+
+            } catch (error) {
+                if (error.name === 'AbortError') {
+                    showToast('ยกเลิกแล้ว');
+                } else {
+                    // Show error in an AI bubble
+                    const loading = document.getElementById('loadingBubble');
+                    if (loading) loading.remove();
+                    const errWrap = createAIMessageContainer();
+                    const prose = errWrap.querySelector('.ai-prose');
+                    if (prose) prose.classList.remove('stream-cursor');
+                    finalizeAIMessage(errWrap, error.message, true);
+                    const avatarBox = errWrap.querySelector('.ai-avatar-ring > div');
+                    if (avatarBox) {
+                        avatarBox.className = 'w-7 h-7 rounded-[0.6rem] bg-rose-500 text-white flex items-center justify-center text-xs';
+                        avatarBox.textContent = '!';
+                    }
+                }
+            } finally {
+                isGenerating = false;
+                document.getElementById('sendBtn').disabled = false;
+                abortController = null;
+            }
+        }
+    </script>
+</body>
+
+</html>
