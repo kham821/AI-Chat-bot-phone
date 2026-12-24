@@ -23,18 +23,9 @@
                         'sheet-down': 'sheetDown 0.22s ease-in forwards',
                     },
                     keyframes: {
-                        fadeSlideUp: {
-                            from: {opacity: '0', transform: 'translateY(10px)'},
-                            to: {opacity: '1', transform: 'translateY(0)'},
-                        },
-                        sheetUp: {
-                            from: {transform: 'translateY(100%)'},
-                            to: {transform: 'translateY(0)'},
-                        },
-                        sheetDown: {
-                            from: {transform: 'translateY(0)'},
-                            to: {transform: 'translateY(100%)'},
-                        },
+                        fadeSlideUp: {from: {opacity: '0', transform: 'translateY(10px)'}, to: {opacity: '1', transform: 'translateY(0)'}},
+                        sheetUp: {from: {transform: 'translateY(100%)'}, to: {transform: 'translateY(0)'}},
+                        sheetDown: {from: {transform: 'translateY(0)'}, to: {transform: 'translateY(100%)'}},
                     },
                 },
             },
@@ -46,15 +37,12 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
         rel="stylesheet" />
-
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-
     <link rel="stylesheet"
         href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.10.0/styles/github-dark.min.css" />
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.10.0/highlight.min.js"></script>
-
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 
     <style>
@@ -72,8 +60,7 @@
             background:
                 radial-gradient(at 15% 0%, rgba(99, 102, 241, 0.14) 0px, transparent 45%),
                 radial-gradient(at 85% 100%, rgba(14, 165, 233, 0.12) 0px, transparent 45%),
-                radial-gradient(at 50% 50%, rgba(139, 92, 246, 0.06) 0px, transparent 60%),
-                #f8fafc;
+                radial-gradient(at 50% 50%, rgba(139, 92, 246, 0.06) 0px, transparent 60%), #f8fafc;
             background-attachment: fixed;
         }
 
@@ -81,8 +68,7 @@
             background:
                 radial-gradient(at 15% 0%, rgba(99, 102, 241, 0.18) 0px, transparent 45%),
                 radial-gradient(at 85% 100%, rgba(14, 165, 233, 0.14) 0px, transparent 45%),
-                radial-gradient(at 50% 50%, rgba(139, 92, 246, 0.08) 0px, transparent 60%),
-                #0b1120;
+                radial-gradient(at 50% 50%, rgba(139, 92, 246, 0.08) 0px, transparent 60%), #0b1120;
         }
 
         ::-webkit-scrollbar {
@@ -387,21 +373,42 @@
         }
 
         .checkerboard {
-            background-image:
-                linear-gradient(45deg, #e2e8f0 25%, transparent 25%),
-                linear-gradient(-45deg, #e2e8f0 25%, transparent 25%),
-                linear-gradient(45deg, transparent 75%, #e2e8f0 75%),
-                linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
+            background-image: linear-gradient(45deg, #e2e8f0 25%, transparent 25%), linear-gradient(-45deg, #e2e8f0 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #e2e8f0 75%), linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
             background-size: 16px 16px;
             background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
         }
 
         html.dark .checkerboard {
-            background-image:
-                linear-gradient(45deg, #334155 25%, transparent 25%),
-                linear-gradient(-45deg, #334155 25%, transparent 25%),
-                linear-gradient(45deg, transparent 75%, #334155 75%),
-                linear-gradient(-45deg, transparent 75%, #334155 75%);
+            background-image: linear-gradient(45deg, #334155 25%, transparent 25%), linear-gradient(-45deg, #334155 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #334155 75%), linear-gradient(-45deg, transparent 75%, #334155 75%);
+        }
+
+        /* TTS additions */
+        .tts-btn {
+            transition: all 0.15s ease;
+        }
+
+        .tts-btn:active {
+            transform: scale(0.95);
+        }
+
+        .tts-btn.active {
+            color: #6366f1;
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        .tts-progress-track {
+            height: 3px;
+            background: rgba(148, 163, 184, 0.25);
+            border-radius: 9999px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .tts-progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #6366f1, #8b5cf6, #06b6d4);
+            transition: width 0.25s ease;
         }
     </style>
 </head>
@@ -423,34 +430,57 @@
                 <div class="min-w-0">
                     <h1
                         class="text-sm font-bold bg-gradient-to-r from-slate-900 to-slate-600 dark:from-white dark:to-slate-300 bg-clip-text text-transparent truncate">
-                        AI ผู้ช่วยอเนกประสงค์
-                    </h1>
-                    <p class="text-[10px] text-slate-500 dark:text-slate-400 font-mono truncate">
-                        <span id="headerModelBadge">gemini-3.5-flash-lite</span>
-                    </p>
+                        AI ผู้ช่วยอเนกประสงค์</h1>
+                    <p class="text-[10px] text-slate-500 dark:text-slate-400 font-mono truncate"><span
+                            id="headerModelBadge">gemini-3.5-flash-lite</span></p>
                 </div>
             </div>
 
             <div class="flex items-center gap-1 shrink-0">
+                <!-- Auto-play TTS toggle -->
+                <button id="ttsToggleBtn" onclick="toggleAutoPlayTTS()" title="เล่นเสียงอัตโนมัติ"
+                    class="p-2 rounded-xl border border-slate-200/80 dark:border-slate-700/80 hover:bg-slate-100/70 dark:hover:bg-slate-800/70 text-slate-600 dark:text-slate-300 transition active:scale-95">
+                    <svg id="ttsOnIcon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07" />
+                    </svg>
+                    <svg id="ttsOffIcon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 hidden" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                        <line x1="23" y1="9" x2="17" y2="15" />
+                        <line x1="17" y1="9" x2="23" y2="15" />
+                    </svg>
+                </button>
+
+                <button onclick="stopSpeaking()" title="หยุดเสียง" id="stopSpeakBtn"
+                    class="p-2 rounded-xl border border-slate-200/80 dark:border-slate-700/80 hover:bg-rose-50 dark:hover:bg-rose-900/30 hover:text-rose-600 dark:hover:text-rose-400 text-slate-600 dark:text-slate-300 transition active:scale-95 hidden">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                        <rect x="6" y="6" width="12" height="12" rx="2" />
+                    </svg>
+                </button>
+
                 <button onclick="toggleDarkMode()" title="โหมดกลางวัน/กลางคืน"
                     class="p-2 rounded-xl border border-slate-200/80 dark:border-slate-700/80 hover:bg-slate-100/70 dark:hover:bg-slate-800/70 text-slate-600 dark:text-slate-300 transition active:scale-95">
                     <svg id="themeIconSun" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 hidden" viewBox="0 0 24 24"
                         fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                         stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="5"></circle>
-                        <line x1="12" y1="1" x2="12" y2="3"></line>
-                        <line x1="12" y1="21" x2="12" y2="23"></line>
-                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-                        <line x1="1" y1="12" x2="3" y2="12"></line>
-                        <line x1="21" y1="12" x2="23" y2="12"></line>
-                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                        <circle cx="12" cy="12" r="5" />
+                        <line x1="12" y1="1" x2="12" y2="3" />
+                        <line x1="12" y1="21" x2="12" y2="23" />
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                        <line x1="1" y1="12" x2="3" y2="12" />
+                        <line x1="21" y1="12" x2="23" y2="12" />
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
                     </svg>
                     <svg id="themeIconMoon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24"
                         fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                         stroke-linejoin="round">
-                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
                     </svg>
                 </button>
 
@@ -458,8 +488,8 @@
                     class="p-2 rounded-xl border border-slate-200/80 dark:border-slate-700/80 hover:bg-slate-100/70 dark:hover:bg-slate-800/70 text-slate-600 dark:text-slate-300 transition active:scale-95">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none"
                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="10"></circle>
-                        <polyline points="12 6 12 12 16 14"></polyline>
+                        <circle cx="12" cy="12" r="10" />
+                        <polyline points="12 6 12 12 16 14" />
                     </svg>
                 </button>
 
@@ -469,10 +499,9 @@
                         class="w-2 h-2 rounded-full bg-rose-500 ring-2 ring-rose-200 dark:ring-rose-900/50"></span>
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none"
                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="3"></circle>
+                        <circle cx="12" cy="12" r="3" />
                         <path
-                            d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z">
-                        </path>
+                            d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
                     </svg>
                 </button>
 
@@ -480,22 +509,21 @@
                     class="p-2 rounded-xl border border-slate-200/80 dark:border-slate-700/80 hover:bg-rose-50 dark:hover:bg-rose-900/30 hover:border-rose-200 dark:hover:border-rose-800 hover:text-rose-600 dark:hover:text-rose-400 text-slate-600 dark:text-slate-300 transition active:scale-95">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none"
                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <polyline points="3 6 5 6 21 6"></polyline>
-                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
-                        <path d="M10 11v6"></path>
-                        <path d="M14 11v6"></path>
-                        <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+                        <polyline points="3 6 5 6 21 6" />
+                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                        <path d="M10 11v6" />
+                        <path d="M14 11v6" />
+                        <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
                     </svg>
                 </button>
             </div>
         </div>
-
         <div class="px-3 pb-2.5">
             <div id="modeChipsRow" class="flex gap-1.5 overflow-x-auto no-scrollbar"></div>
         </div>
     </header>
 
-    <!-- ===== IMAGE EDITOR SHEET ===== -->
+    <!-- ===== IMAGE EDITOR SHEET (unchanged) ===== -->
     <div id="imageEditorModal" class="fixed inset-0 z-[70] hidden">
         <div class="absolute inset-0 bg-slate-900/70 backdrop-blur-sm"></div>
         <div
@@ -503,7 +531,6 @@
             <div class="pt-3 pb-1 flex justify-center shrink-0">
                 <div class="w-11 h-1.5 rounded-full bg-slate-300 dark:bg-slate-600"></div>
             </div>
-
             <div
                 class="px-4 py-2.5 border-b border-slate-200/60 dark:border-slate-700/60 flex items-center justify-between shrink-0">
                 <div class="flex items-center gap-2.5">
@@ -511,9 +538,9 @@
                         class="w-9 h-9 rounded-xl bg-gradient-to-br from-pink-500 to-violet-600 text-white flex items-center justify-center shadow-md">
                         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none"
                             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-                            <circle cx="8.5" cy="8.5" r="1.5"></circle>
-                            <polyline points="21 15 16 10 5 21"></polyline>
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                            <circle cx="8.5" cy="8.5" r="1.5" />
+                            <polyline points="21 15 16 10 5 21" />
                         </svg>
                     </div>
                     <div>
@@ -525,12 +552,11 @@
                     class="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-700/60 transition active:scale-95">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none"
                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="18" y1="6" x2="6" y2="18"></line>
-                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                        <line x1="18" y1="6" x2="6" y2="18" />
+                        <line x1="6" y1="6" x2="18" y2="18" />
                     </svg>
                 </button>
             </div>
-
             <div class="flex-1 overflow-hidden px-3 py-3 flex items-center justify-center min-h-0">
                 <div
                     class="relative w-full h-full flex items-center justify-center rounded-2xl overflow-hidden checkerboard">
@@ -538,66 +564,23 @@
                         class="max-w-full max-h-[38vh] object-contain rounded-xl shadow-lg"></canvas>
                 </div>
             </div>
-
             <div class="px-3 pb-2 shrink-0">
                 <div
                     class="flex gap-1.5 bg-slate-100/80 dark:bg-slate-800/80 p-1 rounded-xl overflow-x-auto no-scrollbar">
                     <button onclick="switchEditorTab('crop')" data-tab="crop"
-                        class="editor-tab flex-1 min-w-[74px] px-3 py-2 rounded-lg text-[11px] font-medium whitespace-nowrap transition active:scale-95">
-                        <span class="flex items-center justify-center gap-1">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none"
-                                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M6 2v14a2 2 0 0 0 2 2h14"></path>
-                                <path d="M18 22V8a2 2 0 0 0-2-2H2"></path>
-                            </svg>
-                            ครอป
-                        </span>
-                    </button>
+                        class="editor-tab flex-1 min-w-[74px] px-3 py-2 rounded-lg text-[11px] font-medium whitespace-nowrap transition active:scale-95"><span
+                            class="flex items-center justify-center gap-1">✂️ ครอป</span></button>
                     <button onclick="switchEditorTab('rotate')" data-tab="rotate"
-                        class="editor-tab flex-1 min-w-[74px] px-3 py-2 rounded-lg text-[11px] font-medium whitespace-nowrap transition active:scale-95">
-                        <span class="flex items-center justify-center gap-1">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none"
-                                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <polyline points="23 4 23 10 17 10"></polyline>
-                                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
-                            </svg>
-                            หมุน/พลิก
-                        </span>
-                    </button>
+                        class="editor-tab flex-1 min-w-[74px] px-3 py-2 rounded-lg text-[11px] font-medium whitespace-nowrap transition active:scale-95"><span
+                            class="flex items-center justify-center gap-1">🔄 หมุน/พลิก</span></button>
                     <button onclick="switchEditorTab('adjust')" data-tab="adjust"
-                        class="editor-tab flex-1 min-w-[74px] px-3 py-2 rounded-lg text-[11px] font-medium whitespace-nowrap transition active:scale-95">
-                        <span class="flex items-center justify-center gap-1">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none"
-                                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <line x1="4" y1="21" x2="4" y2="14"></line>
-                                <line x1="4" y1="10" x2="4" y2="3"></line>
-                                <line x1="12" y1="21" x2="12" y2="12"></line>
-                                <line x1="12" y1="8" x2="12" y2="3"></line>
-                                <line x1="20" y1="21" x2="20" y2="16"></line>
-                                <line x1="20" y1="12" x2="20" y2="3"></line>
-                                <line x1="1" y1="14" x2="7" y2="14"></line>
-                                <line x1="9" y1="8" x2="15" y2="8"></line>
-                                <line x1="17" y1="16" x2="23" y2="16"></line>
-                            </svg>
-                            ปรับสี
-                        </span>
-                    </button>
+                        class="editor-tab flex-1 min-w-[74px] px-3 py-2 rounded-lg text-[11px] font-medium whitespace-nowrap transition active:scale-95"><span
+                            class="flex items-center justify-center gap-1">🎚️ ปรับสี</span></button>
                     <button onclick="switchEditorTab('filter')" data-tab="filter"
-                        class="editor-tab flex-1 min-w-[74px] px-3 py-2 rounded-lg text-[11px] font-medium whitespace-nowrap transition active:scale-95">
-                        <span class="flex items-center justify-center gap-1">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none"
-                                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <circle cx="12" cy="12" r="10"></circle>
-                                <path
-                                    d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z">
-                                </path>
-                            </svg>
-                            ฟิลเตอร์
-                        </span>
-                    </button>
+                        class="editor-tab flex-1 min-w-[74px] px-3 py-2 rounded-lg text-[11px] font-medium whitespace-nowrap transition active:scale-95"><span
+                            class="flex items-center justify-center gap-1">🌐 ฟิลเตอร์</span></button>
                 </div>
             </div>
-
             <div class="px-4 pb-3 pt-1 shrink-0 max-h-[36vh] overflow-y-auto">
                 <div id="tabCrop" class="editor-tab-panel space-y-2.5">
                     <p class="text-[11px] font-semibold text-slate-600 dark:text-slate-400">เลือกสัดส่วนการครอป</p>
@@ -611,101 +594,64 @@
                         <button onclick="applyCropRatio(16/9)"
                             class="crop-ratio-btn px-2 py-2 rounded-lg text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 active:scale-95 transition">16:9</button>
                     </div>
-                    <div class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                        💡 <strong>วิธีใช้:</strong> ลากมุมทั้ง 4 ของกรอบเพื่อปรับขนาด ·
-                        แตะปุ่มด้านบนเพื่อตั้งสัดส่วนอัตโนมัติ
-                    </div>
+                    <div class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">💡
+                        <strong>วิธีใช้:</strong> ลากมุมทั้ง 4 ของกรอบเพื่อปรับขนาด ·
+                        แตะปุ่มด้านบนเพื่อตั้งสัดส่วนอัตโนมัติ</div>
                 </div>
-
                 <div id="tabRotate" class="editor-tab-panel hidden space-y-2.5">
                     <p class="text-[11px] font-semibold text-slate-600 dark:text-slate-400">เลือกการหมุนหรือพลิก</p>
                     <div class="grid grid-cols-2 gap-1.5">
                         <button onclick="rotateImage(-90)"
-                            class="px-3 py-2.5 rounded-lg text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 active:scale-95 transition flex items-center justify-center gap-1.5">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none"
-                                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <polyline points="1 4 1 10 7 10"></polyline>
-                                <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
-                            </svg>
-                            หมุนซ้าย 90°
-                        </button>
+                            class="px-3 py-2.5 rounded-lg text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 active:scale-95 transition">↺
+                            หมุนซ้าย 90°</button>
                         <button onclick="rotateImage(90)"
-                            class="px-3 py-2.5 rounded-lg text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 active:scale-95 transition flex items-center justify-center gap-1.5">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none"
-                                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <polyline points="23 4 23 10 17 10"></polyline>
-                                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
-                            </svg>
-                            หมุนขวา 90°
-                        </button>
+                            class="px-3 py-2.5 rounded-lg text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 active:scale-95 transition">↻
+                            หมุนขวา 90°</button>
                         <button onclick="flipImage('h')"
-                            class="px-3 py-2.5 rounded-lg text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 active:scale-95 transition flex items-center justify-center gap-1.5">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none"
-                                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M12 2v20"></path>
-                                <path d="M2 12h20"></path>
-                            </svg>
-                            พลิกแนวนอน
-                        </button>
+                            class="px-3 py-2.5 rounded-lg text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 active:scale-95 transition">⇄
+                            พลิกแนวนอน</button>
                         <button onclick="flipImage('v')"
-                            class="px-3 py-2.5 rounded-lg text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 active:scale-95 transition flex items-center justify-center gap-1.5">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none"
-                                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M12 2v20"></path>
-                                <path d="M2 12h20"></path>
-                            </svg>
-                            พลิกแนวตั้ง
-                        </button>
+                            class="px-3 py-2.5 rounded-lg text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 active:scale-95 transition">⇅
+                            พลิกแนวตั้ง</button>
                     </div>
                 </div>
-
                 <div id="tabAdjust" class="editor-tab-panel hidden space-y-3">
                     <div>
-                        <div class="flex justify-between items-center mb-1">
-                            <label class="text-[11px] font-semibold text-slate-600 dark:text-slate-400">☀️
-                                ความสว่าง</label>
-                            <span id="brightnessVal"
-                                class="text-[11px] font-mono text-indigo-600 dark:text-indigo-400">100%</span>
-                        </div>
+                        <div class="flex justify-between items-center mb-1"><label
+                                class="text-[11px] font-semibold text-slate-600 dark:text-slate-400">☀️
+                                ความสว่าง</label><span id="brightnessVal"
+                                class="text-[11px] font-mono text-indigo-600 dark:text-indigo-400">100%</span></div>
                         <input type="range" min="50" max="150" value="100" id="brightnessSlider"
                             class="editor-slider w-full" />
                     </div>
                     <div>
-                        <div class="flex justify-between items-center mb-1">
-                            <label class="text-[11px] font-semibold text-slate-600 dark:text-slate-400">🎨
-                                ความอิ่มตัวสี</label>
-                            <span id="saturationVal"
-                                class="text-[11px] font-mono text-indigo-600 dark:text-indigo-400">100%</span>
-                        </div>
+                        <div class="flex justify-between items-center mb-1"><label
+                                class="text-[11px] font-semibold text-slate-600 dark:text-slate-400">🎨
+                                ความอิ่มตัวสี</label><span id="saturationVal"
+                                class="text-[11px] font-mono text-indigo-600 dark:text-indigo-400">100%</span></div>
                         <input type="range" min="0" max="200" value="100" id="saturationSlider"
                             class="editor-slider w-full" />
                     </div>
                     <div>
-                        <div class="flex justify-between items-center mb-1">
-                            <label class="text-[11px] font-semibold text-slate-600 dark:text-slate-400">🔆
-                                คอนทราสต์</label>
-                            <span id="contrastVal"
-                                class="text-[11px] font-mono text-indigo-600 dark:text-indigo-400">100%</span>
-                        </div>
+                        <div class="flex justify-between items-center mb-1"><label
+                                class="text-[11px] font-semibold text-slate-600 dark:text-slate-400">🔆
+                                คอนทราสต์</label><span id="contrastVal"
+                                class="text-[11px] font-mono text-indigo-600 dark:text-indigo-400">100%</span></div>
                         <input type="range" min="50" max="150" value="100" id="contrastSlider"
                             class="editor-slider w-full" />
                     </div>
                     <div>
-                        <div class="flex justify-between items-center mb-1">
-                            <label class="text-[11px] font-semibold text-slate-600 dark:text-slate-400">🌫️
-                                ความเบลอ</label>
-                            <span id="blurVal"
-                                class="text-[11px] font-mono text-indigo-600 dark:text-indigo-400">0px</span>
-                        </div>
+                        <div class="flex justify-between items-center mb-1"><label
+                                class="text-[11px] font-semibold text-slate-600 dark:text-slate-400">🌫️
+                                ความเบลอ</label><span id="blurVal"
+                                class="text-[11px] font-mono text-indigo-600 dark:text-indigo-400">0px</span></div>
                         <input type="range" min="0" max="10" step="0.5" value="0" id="blurSlider"
                             class="editor-slider w-full" />
                     </div>
                     <button onclick="resetAdjustments()"
-                        class="w-full px-3 py-2 rounded-lg text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition">
-                        ↺ รีเซ็ตการปรับสี
-                    </button>
+                        class="w-full px-3 py-2 rounded-lg text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition">↺
+                        รีเซ็ตการปรับสี</button>
                 </div>
-
                 <div id="tabFilter" class="editor-tab-panel hidden space-y-2.5">
                     <p class="text-[11px] font-semibold text-slate-600 dark:text-slate-400">เลือกฟิลเตอร์</p>
                     <div class="grid grid-cols-3 gap-2">
@@ -724,7 +670,6 @@
                     </div>
                 </div>
             </div>
-
             <div
                 class="px-4 py-3 bg-white/50 dark:bg-slate-900/50 border-t border-slate-200/60 dark:border-slate-700/60 flex items-center gap-2 shrink-0">
                 <button type="button" onclick="closeImageEditor()"
@@ -753,10 +698,9 @@
                         class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/30">
                         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none"
                             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="12" cy="12" r="3"></circle>
+                            <circle cx="12" cy="12" r="3" />
                             <path
-                                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z">
-                            </path>
+                                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
                         </svg>
                     </div>
                     <h2 class="text-base font-bold">ตั้งค่าทั้งหมด</h2>
@@ -765,12 +709,11 @@
                     class="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-700/60 transition active:scale-95">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none"
                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="18" y1="6" x2="6" y2="18"></line>
-                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                        <line x1="18" y1="6" x2="6" y2="18" />
+                        <line x1="6" y1="6" x2="18" y2="18" />
                     </svg>
                 </button>
             </div>
-
             <div class="flex-1 overflow-y-auto px-4 py-4 space-y-5">
                 <div>
                     <label
@@ -793,28 +736,10 @@
                         ยังไม่ได้ใส่ API Key</p>
                 </div>
 
-                <!-- TTS toggle -->
-                <div
-                    class="p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-900/20 border border-indigo-200/80 dark:border-indigo-800/60">
-                    <label class="flex items-start gap-2.5 cursor-pointer">
-                        <input type="checkbox" id="ttsAutoCheckbox"
-                            onchange="localStorage.setItem('gemini_omni_tts_autoplay', this.checked ? '1' : '0')"
-                            class="mt-0.5 w-4 h-4 accent-indigo-600" />
-                        <div class="flex-1">
-                            <p class="text-sm font-semibold text-slate-800 dark:text-slate-100">🔊 อ่านออกเสียงอัตโนมัติ
-                            </p>
-                            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed mt-0.5">
-                                เมื่อ AI ตอบเสร็จ จะเรียก Gemini TTS อ่านออกเสียงทันที (ใช้โควตา TTS ของคุณ)
-                            </p>
-                        </div>
-                    </label>
-                </div>
-
-                <!-- Model info -->
                 <div>
                     <label
                         class="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wider">🤖
-                        โมเดลแชทที่ใช้งาน</label>
+                        โมเดลที่ใช้งาน</label>
                     <div
                         class="w-full px-3 py-2.5 text-sm bg-gradient-to-r from-indigo-50 to-violet-50 dark:from-indigo-900/30 dark:to-violet-900/30 border border-indigo-200 dark:border-indigo-800 rounded-xl font-mono text-indigo-700 dark:text-indigo-300 flex items-center justify-between">
                         <span>gemini-3.5-flash-lite</span>
@@ -822,22 +747,55 @@
                             class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-600 text-white font-sans font-semibold">หลัก</span>
                     </div>
                     <p class="mt-1.5 text-[10px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                        ใช้โมเดลนี้เพียงตัวเดียว ไม่มีตัวสำรอง
-                    </p>
+                        ใช้โมเดลนี้เพียงตัวเดียว ไม่มีตัวสำรอง</p>
                 </div>
 
-                <!-- TTS info -->
-                <div>
+                <!-- ===== TTS Settings ===== -->
+                <div class="pt-2 border-t border-slate-200/60 dark:border-slate-700/60">
                     <label
-                        class="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wider">🎙️
-                        โมเดล TTS (อ่านออกเสียง)</label>
-                    <div
-                        class="w-full px-3 py-2.5 text-sm bg-gradient-to-r from-pink-50 to-violet-50 dark:from-pink-900/30 dark:to-violet-900/30 border border-pink-200 dark:border-pink-800 rounded-xl font-mono text-pink-700 dark:text-pink-300">
-                        gemini-2.5-flash-preview-tts
+                        class="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-3 uppercase tracking-wider">🔊
+                        ตั้งค่าเสียง</label>
+
+                    <div class="flex items-center justify-between py-2.5 mb-1">
+                        <div>
+                            <p class="text-sm font-medium text-slate-800 dark:text-slate-100">เล่นเสียงอัตโนมัติ</p>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400">อ่านออกเสียงทันทีเมื่อ AI ตอบ</p>
+                        </div>
+                        <button id="autoPlayToggle" onclick="toggleAutoPlayTTS(); syncSettingsToggles();"
+                            class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors bg-slate-300 dark:bg-slate-600">
+                            <span
+                                class="inline-block h-4 w-4 rounded-full bg-white shadow transform transition-transform translate-x-1"></span>
+                        </button>
                     </div>
-                    <p class="mt-1.5 text-[10px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                        เสียง: Kore · หากโมเดลไม่พร้อมใช้งานจะแจ้งเตือน
-                    </p>
+
+                    <div class="mb-3">
+                        <div class="flex justify-between items-center mb-1.5">
+                            <label class="text-[11px] font-semibold text-slate-600 dark:text-slate-400">⚡
+                                ความเร็วเสียง</label>
+                            <span id="ttsRateVal"
+                                class="text-[11px] font-mono text-indigo-600 dark:text-indigo-400">1.0x</span>
+                        </div>
+                        <input type="range" min="0.5" max="2" step="0.1" value="1" id="ttsRateSlider"
+                            class="editor-slider w-full" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1.5">🎙️
+                            เสียงที่ใช้ (สำหรับดาวน์โหลด)</label>
+                        <select id="ttsVoiceSelect"
+                            class="w-full px-3 py-2 text-sm bg-white/70 dark:bg-slate-800/70 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                            <option value="Kore">Kore — นุ่มนวล (แนะนำ)</option>
+                            <option value="Puck">Puck — สดใส</option>
+                            <option value="Charon">Charon — ทุ้มลึก</option>
+                            <option value="Aoede">Aoede — อบอุ่น</option>
+                            <option value="Fenrir">Fenrir — ทรงพลัง</option>
+                            <option value="Leda">Leda — เบาๆ</option>
+                            <option value="Orus">Orus — มั่นใจ</option>
+                            <option value="Zephyr">Zephyr — กระจ่างใส</option>
+                        </select>
+                        <p class="mt-1 text-[10px] text-slate-500 dark:text-slate-400">ใช้สำหรับปุ่ม ⬇ ดาวน์โหลดเสียง
+                            (Gemini TTS) เท่านั้น</p>
+                    </div>
                 </div>
 
                 <div
@@ -847,7 +805,6 @@
                     Google Gemini API เท่านั้น
                 </div>
             </div>
-
             <div
                 class="px-4 py-3 bg-white/50 dark:bg-slate-900/50 border-t border-slate-200/60 dark:border-slate-700/60 flex items-center gap-2 shrink-0">
                 <button type="button" onclick="closeSettingsModal()"
@@ -873,8 +830,8 @@
                         class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/30">
                         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none"
                             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="12" cy="12" r="10"></circle>
-                            <polyline points="12 6 12 12 16 14"></polyline>
+                            <circle cx="12" cy="12" r="10" />
+                            <polyline points="12 6 12 12 16 14" />
                         </svg>
                     </div>
                     <div>
@@ -889,8 +846,8 @@
                         class="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-700/60 transition active:scale-95">
                         <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none"
                             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <line x1="18" y1="6" x2="6" y2="18"></line>
-                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                            <line x1="18" y1="6" x2="6" y2="18" />
+                            <line x1="6" y1="6" x2="18" y2="18" />
                         </svg>
                     </button>
                 </div>
@@ -918,28 +875,22 @@
                     <div class="relative">
                         <div id="welcomeIconBox"
                             class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-indigo-600 via-violet-600 to-blue-600 text-white flex items-center justify-center shadow-xl shadow-indigo-500/30 text-3xl">
-                            ✨
-                        </div>
+                            ✨</div>
                         <span id="welcomeModeBadge"
-                            class="inline-block mt-4 px-3 py-1 rounded-full text-[10px] font-semibold bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
-                            โหมด: ทั่วไป
-                        </span>
+                            class="inline-block mt-4 px-3 py-1 rounded-full text-[10px] font-semibold bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">โหมด:
+                            ทั่วไป</span>
                         <h2 id="welcomeTitle"
                             class="mt-3 text-xl font-bold bg-gradient-to-r from-slate-900 to-slate-600 dark:from-white dark:to-slate-300 bg-clip-text text-transparent">
-                            สวัสดีครับ 👋
-                        </h2>
+                            สวัสดีครับ 👋</h2>
                         <p id="welcomeSubtitle"
                             class="mt-2 text-xs text-slate-500 dark:text-slate-400 leading-relaxed max-w-xl mx-auto px-2">
-                            วันนี้ให้ผมช่วยเรื่องอะไรดี?
-                        </p>
+                            วันนี้ให้ผมช่วยเรื่องอะไรดี?</p>
                     </div>
                 </div>
-
                 <div class="max-w-2xl mx-auto px-1">
                     <p
                         class="text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2.5 text-center">
-                        ✨ ตัวอย่างคำถามแนะนำ
-                    </p>
+                        ✨ ตัวอย่างคำถามแนะนำ</p>
                     <div id="samplePromptsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-left"></div>
                 </div>
             </div>
@@ -950,40 +901,35 @@
     <footer class="glass border-t border-slate-200/60 dark:border-slate-800/60 p-2.5 safe-bottom">
         <div class="max-w-3xl mx-auto">
             <div id="imagePreviewContainer" class="hidden mb-2 flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
-
             <div
                 class="flex items-end gap-1.5 bg-white/80 dark:bg-slate-800/80 border border-slate-300 dark:border-slate-700 rounded-2xl p-1.5 focus-within:ring-2 focus-within:ring-indigo-500/60 focus-within:border-indigo-500 transition shadow-sm">
                 <button type="button" onclick="openCamera()" title="ถ่ายรูป"
                     class="p-2 rounded-xl text-slate-500 dark:text-slate-400 hover:text-pink-600 dark:hover:text-pink-400 hover:bg-pink-50 dark:hover:bg-pink-900/30 transition shrink-0 active:scale-95">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none"
                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z">
-                        </path>
-                        <circle cx="12" cy="13" r="4"></circle>
+                        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                        <circle cx="12" cy="13" r="4" />
                     </svg>
                 </button>
-
                 <button type="button" onclick="openGallery()" title="อัปโหลดรูป"
                     class="p-2 rounded-xl text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 transition shrink-0 active:scale-95">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none"
                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-                        <circle cx="8.5" cy="8.5" r="1.5"></circle>
-                        <polyline points="21 15 16 10 5 21"></polyline>
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                        <circle cx="8.5" cy="8.5" r="1.5" />
+                        <polyline points="21 15 16 10 5 21" />
                     </svg>
                 </button>
-
                 <textarea id="promptInput" rows="1" placeholder="พิมพ์คำถาม... (Enter เพื่อส่ง)"
                     class="flex-1 bg-transparent resize-none outline-none text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 max-h-28 py-1.5 px-1"
                     oninput="autoResize(this)" onkeydown="handleKeyDown(event)"></textarea>
-
                 <button id="sendBtn" onclick="sendMessage()"
                     class="p-2 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 disabled:from-slate-300 disabled:to-slate-300 dark:disabled:from-slate-700 dark:disabled:to-slate-700 disabled:cursor-not-allowed text-white transition shrink-0 shadow-lg shadow-indigo-500/30 active:scale-95"
                     title="ส่งข้อความ">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none"
                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="22" y1="2" x2="11" y2="13"></line>
-                        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                        <line x1="22" y1="2" x2="11" y2="13" />
+                        <polygon points="22 2 15 22 11 13 2 9 22 2" />
                     </svg>
                 </button>
             </div>
@@ -995,18 +941,28 @@
     <input type="file" id="galleryInput" accept="image/*" multiple class="hidden" onchange="handleImageUpload(event)" />
 
     <script>
-        // ===== Storage =====
+        // ===== Storage & Constants =====
         const STORAGE_KEY_API = 'gemini_omni_api_key';
         const STORAGE_KEY_MODE = 'gemini_omni_active_mode';
         const STORAGE_KEY_HISTORY = 'gemini_omni_chat_history';
         const STORAGE_KEY_THEME = 'gemini_omni_theme';
-        const STORAGE_KEY_OLD_MODEL = 'gemini_omni_model_name';
-        const STORAGE_KEY_TTS_AUTO = 'gemini_omni_tts_autoplay';
+        const STORAGE_KEY_TTS_AUTOPLAY = 'gemini_omni_tts_autoplay';
+        const STORAGE_KEY_TTS_RATE = 'gemini_omni_tts_rate';
+        const STORAGE_KEY_TTS_VOICE = 'gemini_omni_tts_voice';
 
         const FIXED_MODEL = 'gemini-3.5-flash-lite';
+        const TTS_MODEL = 'gemini-2.5-flash-preview-tts';
         const MAX_IMAGES = 3;
 
         function getActiveApiKey() {return (localStorage.getItem(STORAGE_KEY_API) || '').trim();}
+
+        // ===== TTS State =====
+        let autoPlayTTS = localStorage.getItem(STORAGE_KEY_TTS_AUTOPLAY) !== 'off';
+        let ttsRate = parseFloat(localStorage.getItem(STORAGE_KEY_TTS_RATE) || '1.0');
+        let ttsVoiceName = localStorage.getItem(STORAGE_KEY_TTS_VOICE) || 'Kore';
+        let isSpeaking = false;
+        let currentUtterance = null;
+        let currentTTSWrapper = null;
 
         // ===== MODES =====
         const MODES = {
@@ -1073,7 +1029,6 @@
             }
         };
 
-        // ===== State =====
         let currentModeId = localStorage.getItem(STORAGE_KEY_MODE) || 'general';
         if (!MODES[currentModeId]) currentModeId = 'general';
         let chatHistory = [];
@@ -1083,26 +1038,14 @@
         let abortController = null;
 
         let editorState = {
-            imageId: null,
-            originalImg: null,
-            cropRatio: null,
-            cropBox: {x: 0, y: 0, w: 1, h: 1},
-            rotation: 0,
-            flipH: false,
-            flipV: false,
-            brightness: 100,
-            saturation: 100,
-            contrast: 100,
-            blur: 0,
-            filter: 'none',
-            displayW: 0,
-            displayH: 0,
-            naturalW: 0,
-            naturalH: 0
+            imageId: null, originalImg: null, cropRatio: null,
+            cropBox: {x: 0, y: 0, w: 1, h: 1}, rotation: 0, flipH: false, flipV: false,
+            brightness: 100, saturation: 100, contrast: 100, blur: 0, filter: 'none',
+            displayW: 0, displayH: 0, naturalW: 0, naturalH: 0
         };
 
         function loadConversationHistory() {
-            try {const saved = localStorage.getItem(STORAGE_KEY_HISTORY); if (saved) conversationHistory = JSON.parse(saved);}
+            try {const s = localStorage.getItem(STORAGE_KEY_HISTORY); if (s) conversationHistory = JSON.parse(s);}
             catch (e) {conversationHistory = [];}
         }
         function saveConversationHistory() {
@@ -1135,8 +1078,6 @@
 
         // ===== Init =====
         window.addEventListener('DOMContentLoaded', () => {
-            localStorage.removeItem(STORAGE_KEY_OLD_MODEL);
-
             const savedTheme = localStorage.getItem(STORAGE_KEY_THEME);
             const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
             applyTheme(savedTheme || (prefersDark ? 'dark' : 'light'));
@@ -1150,11 +1091,329 @@
             renderModeChips();
             applyModeUI(currentModeId);
             setupEditorSliders();
+            syncTTSHeaderUI();
+            syncSettingsToggles();
+            setupTTSSliders();
+            setupSpeechVoices();
 
             if (!activeKey) openSettingsModal();
         });
 
-        // ===== Mode UI =====
+        // ===== TTS UI sync =====
+        function syncTTSHeaderUI() {
+            const btn = document.getElementById('ttsToggleBtn');
+            const onIcon = document.getElementById('ttsOnIcon');
+            const offIcon = document.getElementById('ttsOffIcon');
+            if (autoPlayTTS) {
+                btn.className = 'p-2 rounded-xl border border-indigo-300 dark:border-indigo-700 bg-indigo-50 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-300 transition active:scale-95';
+                onIcon.classList.remove('hidden');
+                offIcon.classList.add('hidden');
+            } else {
+                btn.className = 'p-2 rounded-xl border border-slate-200/80 dark:border-slate-700/80 hover:bg-slate-100/70 dark:hover:bg-slate-800/70 text-slate-600 dark:text-slate-300 transition active:scale-95';
+                onIcon.classList.add('hidden');
+                offIcon.classList.remove('hidden');
+            }
+            const stopBtn = document.getElementById('stopSpeakBtn');
+            if (isSpeaking) stopBtn.classList.remove('hidden');
+            else stopBtn.classList.add('hidden');
+        }
+
+        function syncSettingsToggles() {
+            const t = document.getElementById('autoPlayToggle');
+            if (!t) return;
+            if (autoPlayTTS) {
+                t.classList.remove('bg-slate-300', 'dark:bg-slate-600');
+                t.classList.add('bg-indigo-600');
+                t.firstElementChild.style.transform = 'translateX(1.375rem)';
+            } else {
+                t.classList.remove('bg-indigo-600');
+                t.classList.add('bg-slate-300', 'dark:bg-slate-600');
+                t.firstElementChild.style.transform = 'translateX(0.25rem)';
+            }
+            const sel = document.getElementById('ttsVoiceSelect');
+            if (sel) sel.value = ttsVoiceName;
+            const slider = document.getElementById('ttsRateSlider');
+            if (slider) slider.value = ttsRate;
+            const val = document.getElementById('ttsRateVal');
+            if (val) val.textContent = ttsRate.toFixed(1) + 'x';
+        }
+
+        function setupTTSSliders() {
+            const slider = document.getElementById('ttsRateSlider');
+            if (!slider) return;
+            slider.value = ttsRate;
+            document.getElementById('ttsRateVal').textContent = ttsRate.toFixed(1) + 'x';
+            slider.addEventListener('input', () => {
+                ttsRate = parseFloat(slider.value);
+                document.getElementById('ttsRateVal').textContent = ttsRate.toFixed(1) + 'x';
+                localStorage.setItem(STORAGE_KEY_TTS_RATE, String(ttsRate));
+            });
+            const sel = document.getElementById('ttsVoiceSelect');
+            if (sel) {
+                sel.value = ttsVoiceName;
+                sel.addEventListener('change', () => {
+                    ttsVoiceName = sel.value;
+                    localStorage.setItem(STORAGE_KEY_TTS_VOICE, ttsVoiceName);
+                });
+            }
+        }
+
+        function setupSpeechVoices() {
+            if (!('speechSynthesis' in window)) return;
+            speechSynthesis.onvoiceschanged = () => { };
+            speechSynthesis.getVoices();
+        }
+
+        // ===== TTS Core =====
+        function stripMarkdownForTTS(text) {
+            return String(text)
+                .replace(/```[\s\S]*?```/g, ' ')
+                .replace(/`[^`]+`/g, ' ')
+                .replace(/\$\$[\s\S]*?\$\$/g, ' ')
+                .replace(/\$[^$\n]+\$/g, ' ')
+                .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+                .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+                .replace(/https?:\/\/\S+/g, ' ')
+                .replace(/^#{1,6}\s+/gm, '')
+                .replace(/[*_~]{1,3}/g, '')
+                .replace(/^>\s?/gm, '')
+                .replace(/^[-*+]\s+/gm, '')
+                .replace(/^\d+\.\s+/gm, '')
+                .replace(/\n{2,}/g, '\n')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function splitTextForTTS(text, maxLen = 180) {
+            if (text.length <= maxLen) return [text];
+            const parts = text.split(/(?<=[.!?।\n])\s+/);
+            const chunks = [];
+            let cur = '';
+            for (const part of parts) {
+                if ((cur + ' ' + part).trim().length > maxLen && cur) {
+                    chunks.push(cur.trim());
+                    cur = part;
+                } else {
+                    cur = (cur + ' ' + part).trim();
+                }
+            }
+            if (cur.trim()) chunks.push(cur.trim());
+            const final = [];
+            for (const c of chunks) {
+                if (c.length <= maxLen) final.push(c);
+                else {
+                    for (let i = 0; i < c.length; i += maxLen) {
+                        const s = c.slice(i, i + maxLen).trim();
+                        if (s) final.push(s);
+                    }
+                }
+            }
+            return final.length ? final : [text];
+        }
+
+        function speakText(text, wrapper) {
+            if (!('speechSynthesis' in window)) {showToast('เบราว์เซอร์ไม่รองรับการออกเสียง'); return;}
+            const clean = stripMarkdownForTTS(text);
+            if (!clean) {showToast('ไม่มีข้อความให้อ่าน'); return;}
+            stopSpeaking();
+            const u = new SpeechSynthesisUtterance(clean);
+            u.lang = 'th-TH';
+            u.rate = ttsRate;
+            u.pitch = 1;
+            u.volume = 1;
+            const voices = speechSynthesis.getVoices();
+            const thVoice = voices.find(v => v.lang === 'th-TH') || voices.find(v => v.lang.startsWith('th'));
+            if (thVoice) u.voice = thVoice;
+            u.onstart = () => {
+                isSpeaking = true;
+                currentTTSWrapper = wrapper;
+                if (wrapper) {
+                    const btn = wrapper.querySelector('.speak-btn');
+                    if (btn) btn.classList.add('active');
+                }
+                syncTTSHeaderUI();
+            };
+            u.onend = () => {
+                isSpeaking = false;
+                currentUtterance = null;
+                if (wrapper) {
+                    const btn = wrapper.querySelector('.speak-btn');
+                    if (btn) btn.classList.remove('active');
+                }
+                currentTTSWrapper = null;
+                syncTTSHeaderUI();
+            };
+            u.onerror = () => {
+                isSpeaking = false;
+                currentUtterance = null;
+                if (wrapper) {
+                    const btn = wrapper.querySelector('.speak-btn');
+                    if (btn) btn.classList.remove('active');
+                }
+                currentTTSWrapper = null;
+                syncTTSHeaderUI();
+            };
+            currentUtterance = u;
+            speechSynthesis.speak(u);
+        }
+
+        function stopSpeaking() {
+            if ('speechSynthesis' in window) {
+                try {speechSynthesis.cancel();} catch (_) { }
+            }
+            isSpeaking = false;
+            currentUtterance = null;
+            if (currentTTSWrapper) {
+                const btn = currentTTSWrapper.querySelector('.speak-btn');
+                if (btn) btn.classList.remove('active');
+                currentTTSWrapper = null;
+            }
+            syncTTSHeaderUI();
+        }
+
+        function toggleAutoPlayTTS() {
+            autoPlayTTS = !autoPlayTTS;
+            localStorage.setItem(STORAGE_KEY_TTS_AUTOPLAY, autoPlayTTS ? 'on' : 'off');
+            syncTTSHeaderUI();
+            syncSettingsToggles();
+            showToast(autoPlayTTS ? 'เปิดเล่นเสียงอัตโนมัติ' : 'ปิดเล่นเสียงอัตโนมัติ');
+            if (!autoPlayTTS) stopSpeaking();
+        }
+
+        // ===== WAV helpers =====
+        function writeString(view, offset, str) {
+            for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+        }
+        function pcmToWavBlob(pcmBytes, sampleRate = 24000) {
+            const numChannels = 1;
+            const bitsPerSample = 16;
+            const byteRate = sampleRate * numChannels * (bitsPerSample / 8);
+            const blockAlign = numChannels * (bitsPerSample / 8);
+            const dataSize = pcmBytes.length;
+            const buffer = new ArrayBuffer(44 + dataSize);
+            const view = new DataView(buffer);
+            writeString(view, 0, 'RIFF');
+            view.setUint32(4, 36 + dataSize, true);
+            writeString(view, 8, 'WAVE');
+            writeString(view, 12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true);
+            view.setUint16(22, numChannels, true);
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, byteRate, true);
+            view.setUint16(32, blockAlign, true);
+            view.setUint16(34, bitsPerSample, true);
+            writeString(view, 36, 'data');
+            view.setUint32(40, dataSize, true);
+            new Uint8Array(buffer, 44).set(pcmBytes);
+            return new Blob([buffer], {type: 'audio/wav'});
+        }
+
+        // ===== Gemini TTS Download with progress =====
+        async function downloadTTS(text, btnEl, progressEl) {
+            const apiKey = getActiveApiKey();
+            if (!apiKey) {showToast('ต้องใส่ API Key ก่อน'); return;}
+
+            const clean = stripMarkdownForTTS(text);
+            if (!clean) {showToast('ไม่มีข้อความให้ดาวน์โหลด'); return;}
+
+            const chunks = splitTextForTTS(clean, 180);
+            const total = chunks.length;
+            let completed = 0;
+            const pcmParts = [];
+
+            const originalHtml = btnEl.innerHTML;
+            btnEl.disabled = true;
+            btnEl.innerHTML = `⏳ 0%`;
+            if (progressEl) {progressEl.classList.remove('hidden'); progressEl.firstElementChild.style.width = '0%';}
+
+            try {
+                for (let i = 0; i < total; i++) {
+                    const chunk = chunks[i];
+                    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(TTS_MODEL)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+                    const resp = await fetch(url, {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({
+                            contents: [{parts: [{text: chunk}]}],
+                            generationConfig: {
+                                responseModalities: ['AUDIO'],
+                                speechConfig: {
+                                    voiceConfig: {
+                                        prebuiltVoiceConfig: {voiceName: ttsVoiceName}
+                                    }
+                                }
+                            }
+                        })
+                    });
+
+                    if (!resp.ok) {
+                        let errMsg = `HTTP ${resp.status}`;
+                        try {
+                            const ed = await resp.json();
+                            errMsg = ed?.error?.message || errMsg;
+                        } catch (_) { }
+                        throw new Error(errMsg);
+                    }
+
+                    const data = await resp.json();
+                    const part = data?.candidates?.[0]?.content?.parts?.[0];
+                    const audioB64 = part?.inlineData?.data;
+                    const mime = part?.inlineData?.mimeType || '';
+                    if (!audioB64) throw new Error('ไม่ได้รับข้อมูลเสียงจาก API');
+
+                    // Parse sample rate from mime: audio/pcm;rate=24000
+                    let sampleRate = 24000;
+                    const m = /rate=(\d+)/.exec(mime);
+                    if (m) sampleRate = parseInt(m[1], 10);
+
+                    const pcmBytes = Uint8Array.from(atob(audioB64), c => c.charCodeAt(0));
+                    pcmParts.push({bytes: pcmBytes, sampleRate});
+
+                    completed++;
+                    const pct = Math.round((completed / total) * 100);
+                    btnEl.innerHTML = `⏳ ${pct}%`;
+                    if (progressEl) progressEl.firstElementChild.style.width = pct + '%';
+                }
+
+                // Merge — assume all same sample rate (usually 24000)
+                const totalLen = pcmParts.reduce((s, p) => s + p.bytes.length, 0);
+                const merged = new Uint8Array(totalLen);
+                let off = 0;
+                for (const p of pcmParts) {merged.set(p.bytes, off); off += p.bytes.length;}
+                const sr = pcmParts[0]?.sampleRate || 24000;
+
+                const blob = pcmToWavBlob(merged, sr);
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `ai-voice-${Date.now()}.wav`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+                btnEl.innerHTML = '✓ สำเร็จ';
+                showToast('ดาวน์โหลดเสียงสำเร็จ');
+                setTimeout(() => {
+                    btnEl.innerHTML = originalHtml;
+                    btnEl.disabled = false;
+                    if (progressEl) progressEl.classList.add('hidden');
+                }, 1800);
+            } catch (err) {
+                btnEl.innerHTML = originalHtml;
+                btnEl.disabled = false;
+                if (progressEl) progressEl.classList.add('hidden');
+                const msg = (err.message || '').toLowerCase();
+                if (msg.includes('permission') || msg.includes('not found') || msg.includes('not supported')) {
+                    showToast('API Key ไม่มีสิทธิ์ใช้ TTS (ต้องเปิดใช้ gemini-2.5-flash-preview-tts)');
+                } else {
+                    showToast('ดาวน์โหลดไม่สำเร็จ: ' + err.message);
+                }
+            }
+        }
+
+        // ===== Mode UI (unchanged) =====
         function renderModeChips() {
             const row = document.getElementById('modeChipsRow');
             row.innerHTML = '';
@@ -1218,7 +1477,6 @@
                 card.innerHTML = `
                     <span class="text-indigo-600 dark:text-indigo-400 font-bold text-[10px] mt-0.5 shrink-0">0${idx + 1}</span>
                     <span class="leading-relaxed flex-1">${escapeHtml(promptText)}</span>
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-slate-400 group-hover:text-indigo-500 group-hover:translate-x-0.5 transition shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
                 `;
                 grid.appendChild(card);
             });
@@ -1231,8 +1489,7 @@
             document.getElementById('apiKeyInput').value = activeKey;
             updateConnectionStatus(activeKey);
             renderModeSelectionList();
-            const ttsAutoBox = document.getElementById('ttsAutoCheckbox');
-            if (ttsAutoBox) ttsAutoBox.checked = localStorage.getItem(STORAGE_KEY_TTS_AUTO) === '1';
+            syncSettingsToggles();
             document.getElementById('settingsModal').classList.remove('hidden');
         }
         function closeSettingsModal() {document.getElementById('settingsModal').classList.add('hidden');}
@@ -1245,9 +1502,11 @@
         function saveSettings() {
             const key = document.getElementById('apiKeyInput').value.trim();
             localStorage.setItem(STORAGE_KEY_API, key);
+            const sel = document.getElementById('ttsVoiceSelect');
+            if (sel) {ttsVoiceName = sel.value; localStorage.setItem(STORAGE_KEY_TTS_VOICE, ttsVoiceName);}
             updateConnectionStatus(key);
             closeSettingsModal();
-            showToast(key ? `บันทึกการตั้งค่าแล้ว` : `กรุณาใส่ API Key เพื่อเริ่มใช้งาน`);
+            showToast(key ? 'บันทึกการตั้งค่าแล้ว' : 'กรุณาใส่ API Key เพื่อเริ่มใช้งาน');
         }
         function updateConnectionStatus(key) {
             const dot = document.getElementById('statusDot');
@@ -1271,12 +1530,7 @@
             const countText = document.getElementById('historyCountText');
             if (conversationHistory.length === 0) {
                 countText.textContent = '0 รายการ';
-                list.innerHTML = `
-                    <div class="text-center py-10">
-                        <div class="text-3xl mb-2">📭</div>
-                        <p class="text-sm text-slate-500 dark:text-slate-400">ยังไม่มีประวัติการแชท</p>
-                        <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-1">เริ่มสนทนากับ AI แล้วประวัติจะแสดงที่นี่</p>
-                    </div>`;
+                list.innerHTML = `<div class="text-center py-10"><div class="text-3xl mb-2">📭</div><p class="text-sm text-slate-500 dark:text-slate-400">ยังไม่มีประวัติการแชท</p><p class="text-[11px] text-slate-400 dark:text-slate-500 mt-1">เริ่มสนทนากับ AI แล้วประวัติจะแสดงที่นี่</p></div>`;
                 return;
             }
             countText.textContent = `${conversationHistory.length} รายการ`;
@@ -1297,9 +1551,8 @@
                             <span class="text-[10px] text-slate-400 dark:text-slate-500">${timeStr}</span>
                             ${hasImage ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-pink-100 dark:bg-pink-900/40 text-pink-700 dark:text-pink-300">📷 ${item.imageCount || 1}</span>` : ''}
                         </div>
-                        <button onclick="deleteHistoryItem('${item.id}')" title="ลบรายการนี้"
-                            class="p-1 rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/30 transition active:scale-95">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>
+                        <button onclick="deleteHistoryItem('${item.id}')" title="ลบรายการนี้" class="p-1 rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/30 transition active:scale-95">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
                         </button>
                     </div>
                     <p class="text-xs font-medium text-slate-800 dark:text-slate-100 mb-1 line-clamp-2">${escapeHtml(item.userText)}</p>
@@ -1332,24 +1585,18 @@
             clearTimeout(window._toastTimer);
             window._toastTimer = setTimeout(() => box.classList.add('hidden'), 2400);
         }
-        function escapeHtml(text) {return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');}
+        function escapeHtml(text) {return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');}
         function autoResize(el) {el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 112) + 'px';}
         function handleKeyDown(e) {if (e.key === 'Enter' && !e.shiftKey) {e.preventDefault(); sendMessage();} }
-        function useSamplePrompt(text) {
-            const input = document.getElementById('promptInput');
-            input.value = text; autoResize(input); sendMessage();
-        }
+        function useSamplePrompt(text) {const input = document.getElementById('promptInput'); input.value = text; autoResize(input); sendMessage();}
 
-        // ===== CAMERA / GALLERY =====
+        // ===== Images =====
         function openCamera() {document.getElementById('cameraInput').click();}
         function openGallery() {document.getElementById('galleryInput').click();}
-
         async function handleImageUpload(event) {
             const files = Array.from(event.target.files || []);
             if (files.length === 0) return;
-            if (attachedImages.length + files.length > MAX_IMAGES) {
-                showToast(`เพิ่มได้สูงสุด ${MAX_IMAGES} รูป`);
-            }
+            if (attachedImages.length + files.length > MAX_IMAGES) showToast(`เพิ่มได้สูงสุด ${MAX_IMAGES} รูป`);
             for (const file of files) {
                 if (attachedImages.length >= MAX_IMAGES) break;
                 if (!file.type.startsWith('image/')) continue;
@@ -1359,14 +1606,11 @@
                     processed.name = file.name || 'image.jpg';
                     processed.originalDataUrl = processed.dataUrl;
                     attachedImages.push(processed);
-                } catch (err) {
-                    showToast('ไม่สามารถอ่านรูปได้: ' + (err.message || 'unknown'));
-                }
+                } catch (err) {showToast('ไม่สามารถอ่านรูปได้: ' + (err.message || 'unknown'));}
             }
             event.target.value = '';
             renderImagePreviews();
         }
-
         function processImageFile(file) {
             return new Promise((resolve, reject) => {
                 const reader = new FileReader();
@@ -1377,8 +1621,7 @@
                         const maxSide = 1600;
                         let w = img.width, h = img.height;
                         const scale = Math.min(1, maxSide / Math.max(w, h));
-                        w = Math.round(w * scale);
-                        h = Math.round(h * scale);
+                        w = Math.round(w * scale); h = Math.round(h * scale);
                         const canvas = document.createElement('canvas');
                         canvas.width = w; canvas.height = h;
                         const ctx = canvas.getContext('2d');
@@ -1393,14 +1636,9 @@
                 reader.readAsDataURL(file);
             });
         }
-
         function renderImagePreviews() {
             const container = document.getElementById('imagePreviewContainer');
-            if (attachedImages.length === 0) {
-                container.classList.add('hidden');
-                container.innerHTML = '';
-                return;
-            }
+            if (attachedImages.length === 0) {container.classList.add('hidden'); container.innerHTML = ''; return;}
             container.classList.remove('hidden');
             container.innerHTML = '';
             attachedImages.forEach((img) => {
@@ -1408,34 +1646,28 @@
                 item.className = 'relative shrink-0 rounded-xl overflow-hidden border-2 border-indigo-300 dark:border-indigo-700 shadow-md animate-fade-up';
                 item.innerHTML = `
                     <img src="${img.dataUrl}" alt="preview" class="w-16 h-16 object-cover" />
-                    <button onclick="openImageEditor('${img.id}')" title="แก้ไขรูป"
-                        class="absolute top-0.5 left-0.5 p-1 rounded-md bg-black/60 hover:bg-indigo-600 text-white transition active:scale-95">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+                    <button onclick="openImageEditor('${img.id}')" title="แก้ไขรูป" class="absolute top-0.5 left-0.5 p-1 rounded-md bg-black/60 hover:bg-indigo-600 text-white transition active:scale-95">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
                     </button>
-                    <button onclick="removeImage('${img.id}')" title="ลบรูป"
-                        class="absolute top-0.5 right-0.5 p-1 rounded-md bg-black/60 hover:bg-rose-600 text-white transition active:scale-95">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                    <button onclick="removeImage('${img.id}')" title="ลบรูป" class="absolute top-0.5 right-0.5 p-1 rounded-md bg-black/60 hover:bg-rose-600 text-white transition active:scale-95">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                     </button>
-                    <div class="absolute bottom-0 left-0 right-0 bg-black/70 text-white text-[9px] px-1 py-0.5 text-center truncate">
-                        ${img.width}×${img.height}
-                    </div>
+                    <div class="absolute bottom-0 left-0 right-0 bg-black/70 text-white text-[9px] px-1 py-0.5 text-center truncate">${img.width}×${img.height}</div>
                 `;
                 container.appendChild(item);
             });
         }
-
         function removeImage(id) {
             attachedImages = attachedImages.filter(i => i.id !== id);
             renderImagePreviews();
             if (attachedImages.length === 0 && editorState.imageId === id) closeImageEditor();
         }
 
-        // ===== IMAGE EDITOR =====
+        // ===== Image Editor (preserved) =====
         function openImageEditor(imageId) {
             const img = attachedImages.find(i => i.id === imageId);
             if (!img) return;
             editorState.imageId = imageId;
-
             const loader = new Image();
             loader.onload = () => {
                 editorState.originalImg = loader;
@@ -1443,15 +1675,9 @@
                 editorState.naturalH = loader.height;
                 editorState.cropRatio = null;
                 editorState.cropBox = {x: 0, y: 0, w: 1, h: 1};
-                editorState.rotation = 0;
-                editorState.flipH = false;
-                editorState.flipV = false;
-                editorState.brightness = 100;
-                editorState.saturation = 100;
-                editorState.contrast = 100;
-                editorState.blur = 0;
-                editorState.filter = 'none';
-
+                editorState.rotation = 0; editorState.flipH = false; editorState.flipV = false;
+                editorState.brightness = 100; editorState.saturation = 100;
+                editorState.contrast = 100; editorState.blur = 0; editorState.filter = 'none';
                 document.getElementById('editorImageInfo').textContent = `${img.width} × ${img.height}px · ${Math.round(img.base64.length * 0.75 / 1024)} KB`;
                 document.getElementById('imageEditorModal').classList.remove('hidden');
                 switchEditorTab('crop');
@@ -1460,13 +1686,10 @@
             };
             loader.src = img.originalDataUrl;
         }
-
         function closeImageEditor() {
             document.getElementById('imageEditorModal').classList.add('hidden');
-            editorState.imageId = null;
-            editorState.originalImg = null;
+            editorState.imageId = null; editorState.originalImg = null;
         }
-
         function switchEditorTab(tab) {
             document.querySelectorAll('.editor-tab').forEach(el => {
                 const isActive = el.dataset.tab === tab;
@@ -1479,7 +1702,6 @@
             const target = document.getElementById(map[tab]);
             if (target) target.classList.remove('hidden');
         }
-
         function setupEditorSliders(reset = false) {
             const sliders = [
                 {id: 'brightnessSlider', valId: 'brightnessVal', key: 'brightness', suffix: '%', default: 100},
@@ -1490,18 +1712,10 @@
             sliders.forEach(s => {
                 const el = document.getElementById(s.id);
                 const valEl = document.getElementById(s.valId);
-                if (reset) {
-                    el.value = s.default;
-                    valEl.textContent = s.default + s.suffix;
-                    editorState[s.key] = s.default;
-                } else {
-                    valEl.textContent = el.value + s.suffix;
-                    editorState[s.key] = parseFloat(el.value);
-                    renderEditorCanvas();
-                }
+                if (reset) {el.value = s.default; valEl.textContent = s.default + s.suffix; editorState[s.key] = s.default;}
+                else {valEl.textContent = el.value + s.suffix; editorState[s.key] = parseFloat(el.value); renderEditorCanvas();}
             });
         }
-
         ['brightnessSlider', 'saturationSlider', 'contrastSlider', 'blurSlider'].forEach(id => {
             document.addEventListener('input', (e) => {
                 if (e.target.id === id) {
@@ -1517,35 +1731,17 @@
                 }
             });
         });
-
-        function resetAdjustments() {
-            setupEditorSliders(true);
-            renderEditorCanvas();
-            showToast('รีเซ็ตการปรับสีแล้ว');
-        }
-
+        function resetAdjustments() {setupEditorSliders(true); renderEditorCanvas(); showToast('รีเซ็ตการปรับสีแล้ว');}
         function resetAllEdits() {
             if (!editorState.originalImg) return;
-            editorState.rotation = 0;
-            editorState.flipH = false;
-            editorState.flipV = false;
-            editorState.filter = 'none';
-            editorState.cropRatio = null;
+            editorState.rotation = 0; editorState.flipH = false; editorState.flipV = false;
+            editorState.filter = 'none'; editorState.cropRatio = null;
             editorState.cropBox = {x: 0, y: 0, w: 1, h: 1};
-            setupEditorSliders(true);
-            renderEditorCanvas();
+            setupEditorSliders(true); renderEditorCanvas();
             showToast('รีเซ็ตทั้งหมดแล้ว');
         }
-
-        function rotateImage(deg) {
-            editorState.rotation = (editorState.rotation + deg + 360) % 360;
-            renderEditorCanvas();
-        }
-        function flipImage(axis) {
-            if (axis === 'h') editorState.flipH = !editorState.flipH;
-            else editorState.flipV = !editorState.flipV;
-            renderEditorCanvas();
-        }
+        function rotateImage(deg) {editorState.rotation = (editorState.rotation + deg + 360) % 360; renderEditorCanvas();}
+        function flipImage(axis) {if (axis === 'h') editorState.flipH = !editorState.flipH; else editorState.flipV = !editorState.flipV; renderEditorCanvas();}
         function applyFilter(name) {
             editorState.filter = name;
             document.querySelectorAll('.filter-btn').forEach(b => {
@@ -1559,24 +1755,16 @@
         function applyCropRatio(ratio) {
             editorState.cropRatio = ratio;
             if (ratio) {
-                const natW = editorState.naturalW;
-                const natH = editorState.naturalH;
+                const natW = editorState.naturalW, natH = editorState.naturalH;
                 const rotated = (editorState.rotation % 180) !== 0;
-                const dispW = rotated ? natH : natW;
-                const dispH = rotated ? natW : natH;
+                const dispW = rotated ? natH : natW, dispH = rotated ? natW : natH;
                 let w = 1, h = 1;
-                if (dispW / dispH > ratio) {
-                    h = 1;
-                    w = (ratio * dispH) / dispW;
-                } else {
-                    w = 1;
-                    h = dispW / (ratio * dispH);
-                }
+                if (dispW / dispH > ratio) {h = 1; w = (ratio * dispH) / dispW;}
+                else {w = 1; h = dispW / (ratio * dispH);}
                 editorState.cropBox = {x: (1 - w) / 2, y: (1 - h) / 2, w, h};
             }
             renderEditorCanvas();
         }
-
         function buildFilterString() {
             let f = `brightness(${editorState.brightness}%) saturate(${editorState.saturation}%) contrast(${editorState.contrast}%)`;
             if (editorState.blur > 0) f += ` blur(${editorState.blur}px)`;
@@ -1589,32 +1777,23 @@
             }
             return f;
         }
-
         function renderEditorCanvas() {
             if (!editorState.originalImg) return;
             const canvas = document.getElementById('editorCanvas');
             const img = editorState.originalImg;
-
             const rotated = (editorState.rotation % 180) !== 0;
             const baseW = rotated ? img.height : img.width;
             const baseH = rotated ? img.width : img.height;
-
             const maxW = Math.min(340, window.innerWidth - 40);
             const maxH = Math.min(window.innerHeight * 0.38, 400);
             const scale = Math.min(maxW / baseW, maxH / baseH);
             const dispW = Math.round(baseW * scale);
             const dispH = Math.round(baseH * scale);
-
-            editorState.displayW = dispW;
-            editorState.displayH = dispH;
-
+            editorState.displayW = dispW; editorState.displayH = dispH;
             const padding = 12;
-            canvas.width = dispW + padding * 2;
-            canvas.height = dispH + padding * 2;
-
+            canvas.width = dispW + padding * 2; canvas.height = dispH + padding * 2;
             const ctx = canvas.getContext('2d');
             ctx.clearRect(0, 0, canvas.width, canvas.height);
-
             ctx.save();
             ctx.translate(canvas.width / 2, canvas.height / 2);
             ctx.rotate((editorState.rotation * Math.PI) / 180);
@@ -1625,78 +1804,49 @@
             const drawH = rotated ? dispW : dispH;
             ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
             ctx.restore();
-
-            const imgX = padding;
-            const imgY = padding;
+            const imgX = padding, imgY = padding;
             const cb = editorState.cropBox;
-            const cx = imgX + cb.x * dispW;
-            const cy = imgY + cb.y * dispH;
-            const cw = cb.w * dispW;
-            const ch = cb.h * dispH;
-
+            const cx = imgX + cb.x * dispW, cy = imgY + cb.y * dispH;
+            const cw = cb.w * dispW, ch = cb.h * dispH;
             ctx.save();
-            ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+            ctx.fillStyle = 'rgba(0,0,0,0.55)';
             ctx.fillRect(imgX, imgY, dispW, cy - imgY);
             ctx.fillRect(imgX, cy + ch, dispW, imgY + dispH - (cy + ch));
             ctx.fillRect(imgX, cy, cx - imgX, ch);
             ctx.fillRect(cx + cw, cy, imgX + dispW - (cx + cw), ch);
             ctx.restore();
-
-            ctx.strokeStyle = '#6366f1';
-            ctx.lineWidth = 2;
+            ctx.strokeStyle = '#6366f1'; ctx.lineWidth = 2;
             ctx.strokeRect(cx, cy, cw, ch);
-
             ctx.save();
-            ctx.strokeStyle = 'rgba(99, 102, 241, 0.4)';
-            ctx.lineWidth = 1;
+            ctx.strokeStyle = 'rgba(99,102,241,0.4)'; ctx.lineWidth = 1;
             for (let i = 1; i < 3; i++) {
-                ctx.beginPath();
-                ctx.moveTo(cx + (cw * i) / 3, cy);
-                ctx.lineTo(cx + (cw * i) / 3, cy + ch);
-                ctx.stroke();
-                ctx.beginPath();
-                ctx.moveTo(cx, cy + (ch * i) / 3);
-                ctx.lineTo(cx + cw, cy + (ch * i) / 3);
-                ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(cx + (cw * i) / 3, cy); ctx.lineTo(cx + (cw * i) / 3, cy + ch); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(cx, cy + (ch * i) / 3); ctx.lineTo(cx + cw, cy + (ch * i) / 3); ctx.stroke();
             }
             ctx.restore();
-
             const handles = [
-                {x: cx, y: cy, corner: 'tl'},
-                {x: cx + cw, y: cy, corner: 'tr'},
-                {x: cx, y: cy + ch, corner: 'bl'},
-                {x: cx + cw, y: cy + ch, corner: 'br'},
+                {x: cx, y: cy, corner: 'tl'}, {x: cx + cw, y: cy, corner: 'tr'},
+                {x: cx, y: cy + ch, corner: 'bl'}, {x: cx + cw, y: cy + ch, corner: 'br'},
             ];
             handles.forEach(h => {
-                ctx.save();
-                ctx.fillStyle = '#6366f1';
-                ctx.beginPath();
-                ctx.arc(h.x, h.y, 7, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.strokeStyle = '#fff';
-                ctx.lineWidth = 2;
-                ctx.stroke();
+                ctx.save(); ctx.fillStyle = '#6366f1';
+                ctx.beginPath(); ctx.arc(h.x, h.y, 7, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
                 ctx.restore();
             });
-
             editorState._handles = handles.map(h => ({...h, cx: h.x, cy: h.y}));
             editorState._imgRect = {x: imgX, y: imgY, w: dispW, h: dispH};
         }
-
-        // ===== Crop drag =====
         function canvasPointFromEvent(canvas, e) {
             const rect = canvas.getBoundingClientRect();
             const x = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
             const y = (e.touches ? e.touches[0].clientY : e.clientY) - rect.top;
-            const sx = canvas.width / rect.width;
-            const sy = canvas.height / rect.height;
+            const sx = canvas.width / rect.width, sy = canvas.height / rect.height;
             return {x: x * sx, y: y * sy};
         }
         function hitTestCorner(pt) {
             const handles = editorState._handles || [];
-            for (const h of handles) {
-                if (Math.hypot(pt.x - h.cx, pt.y - h.cy) <= 18) return h.corner;
-            }
+            for (const h of handles) {if (Math.hypot(pt.x - h.cx, pt.y - h.cy) <= 18) return h.corner;}
             return null;
         }
         function setupCanvasDrag() {
@@ -1718,39 +1868,30 @@
                 const dx = (pt.x - start.startPt.x) / imgRect.w;
                 const dy = (pt.y - start.startPt.y) / imgRect.h;
                 const b = {...start.startBox};
-
                 let x0 = b.x, y0 = b.y, x1 = b.x + b.w, y1 = b.y + b.h;
                 if (start.corner === 'tl') {x0 += dx; y0 += dy;}
                 else if (start.corner === 'tr') {x1 += dx; y0 += dy;}
                 else if (start.corner === 'bl') {x0 += dx; y1 += dy;}
                 else if (start.corner === 'br') {x1 += dx; y1 += dy;}
-
-                x0 = Math.max(0, Math.min(1, x0));
-                y0 = Math.max(0, Math.min(1, y0));
-                x1 = Math.max(0, Math.min(1, x1));
-                y1 = Math.max(0, Math.min(1, y1));
-
+                x0 = Math.max(0, Math.min(1, x0)); y0 = Math.max(0, Math.min(1, y0));
+                x1 = Math.max(0, Math.min(1, x1)); y1 = Math.max(0, Math.min(1, y1));
                 const minSize = 0.05;
                 if (x1 - x0 < minSize) x1 = x0 + minSize;
                 if (y1 - y0 < minSize) y1 = y0 + minSize;
-
                 if (editorState.cropRatio) {
                     const curW = x1 - x0;
                     const targetH = (curW * imgRect.w) / (editorState.cropRatio * imgRect.h);
                     if (start.corner === 'tl' || start.corner === 'tr') y0 = y1 - targetH;
                     else y1 = y0 + targetH;
                 }
-
                 editorState.cropBox = {
-                    x: Math.max(0, x0),
-                    y: Math.max(0, y0),
+                    x: Math.max(0, x0), y: Math.max(0, y0),
                     w: Math.min(1, x1) - Math.max(0, x0),
                     h: Math.min(1, y1) - Math.max(0, y0),
                 };
                 renderEditorCanvas();
             };
             const onUp = () => {start = null;};
-
             canvas.addEventListener('mousedown', onDown);
             canvas.addEventListener('touchstart', onDown, {passive: false});
             window.addEventListener('mousemove', onMove);
@@ -1770,29 +1911,20 @@
             const imgObj = attachedImages.find(i => i.id === editorState.imageId);
             if (!imgObj || !editorState.originalImg) {closeImageEditor(); return;}
             const src = editorState.originalImg;
-
             const rotated = (editorState.rotation % 180) !== 0;
             const baseW = rotated ? src.height : src.width;
             const baseH = rotated ? src.width : src.height;
-
             const cb = editorState.cropBox;
-            let outW = Math.round(baseW * cb.w);
-            let outH = Math.round(baseH * cb.h);
+            let outW = Math.round(baseW * cb.w), outH = Math.round(baseH * cb.h);
             const cap = 1600;
             const capScale = Math.min(1, cap / Math.max(outW, outH));
-            outW = Math.round(outW * capScale);
-            outH = Math.round(outH * capScale);
-
+            outW = Math.round(outW * capScale); outH = Math.round(outH * capScale);
             const canvas = document.createElement('canvas');
-            canvas.width = outW;
-            canvas.height = outH;
+            canvas.width = outW; canvas.height = outH;
             const ctx = canvas.getContext('2d');
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(0, 0, outW, outH);
-
+            ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, outW, outH);
             const tmp = document.createElement('canvas');
-            tmp.width = baseW;
-            tmp.height = baseH;
+            tmp.width = baseW; tmp.height = baseH;
             const tctx = tmp.getContext('2d');
             tctx.save();
             tctx.translate(baseW / 2, baseH / 2);
@@ -1802,20 +1934,14 @@
             tctx.filter = buildFilterString();
             tctx.drawImage(src, -src.width / 2, -src.height / 2, src.width, src.height);
             tctx.restore();
-
-            const srcX = cb.x * baseW;
-            const srcY = cb.y * baseH;
-            const srcW = cb.w * baseW;
-            const srcH = cb.h * baseH;
+            const srcX = cb.x * baseW, srcY = cb.y * baseH;
+            const srcW = cb.w * baseW, srcH = cb.h * baseH;
             ctx.drawImage(tmp, srcX, srcY, srcW, srcH, 0, 0, outW, outH);
-
             const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
             imgObj.dataUrl = dataUrl;
             imgObj.base64 = dataUrl.split(',')[1];
             imgObj.mime = 'image/jpeg';
-            imgObj.width = outW;
-            imgObj.height = outH;
-
+            imgObj.width = outW; imgObj.height = outH;
             closeImageEditor();
             renderImagePreviews();
             showToast('บันทึกการแก้ไขรูปแล้ว');
@@ -1824,8 +1950,7 @@
         // ===== Clear chat =====
         function clearChat() {
             if (chatHistory.length === 0) {showToast('ไม่มีข้อความให้ล้าง'); return;}
-            stopTTS();
-            ttsBlobCache.clear();
+            stopSpeaking();
             chatHistory = [];
             const list = document.getElementById('messagesList');
             const welcome = document.getElementById('welcomeScreen');
@@ -1867,225 +1992,6 @@
             container.scrollTop = container.scrollHeight;
         }
 
-        // ===== TTS (Gemini TTS API — เล่นได้ + ดาวน์โหลดได้) =====
-        const TTS_MODEL = 'gemini-2.5-flash-preview-tts';
-        const TTS_VOICE = 'Kore';
-
-        let ttsState = {wrapper: null, btn: null, audio: null, url: null};
-        const ttsBlobCache = new Map();
-
-        function cleanForSpeech(md) {
-            return md
-                .replace(/```[\s\S]*?```/g, ' โค้ด ')
-                .replace(/`([^`]*)`/g, '$1')
-                .replace(/\$\$[\s\S]*?\$\$/g, ' ')
-                .replace(/\$[^$\n]*\$/g, ' ')
-                .replace(/^#{1,6}\s*/gm, '')
-                .replace(/\*\*(.*?)\*\*/g, '$1')
-                .replace(/\*(.*?)\*/g, '$1')
-                .replace(/^\s*[-*+]\s+/gm, '')
-                .replace(/^\s*\d+\.\s+/gm, '')
-                .replace(/^\s*>\s?/gm, '')
-                .replace(/\|/g, ' ')
-                .replace(/\n{2,}/g, '\n')
-                .replace(/[ \t]{2,}/g, ' ')
-                .trim();
-        }
-
-        function chunkForSpeech(text, maxLen) {
-            maxLen = maxLen || 800;
-            const raw = text.match(/[^.!?。！？\n]+[.!?。！？\n]*/g) || [text];
-            const out = [];
-            let cur = '';
-            for (const s of raw) {
-                if ((cur + s).length > maxLen && cur.trim()) {
-                    out.push(cur.trim());
-                    cur = s;
-                } else {
-                    cur += s;
-                }
-            }
-            if (cur.trim()) out.push(cur.trim());
-            return out;
-        }
-
-        function pcmToWav(pcmBytes, sampleRate) {
-            sampleRate = sampleRate || 24000;
-            const numChannels = 1;
-            const bitsPerSample = 16;
-            const byteRate = sampleRate * numChannels * bitsPerSample / 8;
-            const blockAlign = numChannels * bitsPerSample / 8;
-            const dataSize = pcmBytes.length;
-            const buffer = new ArrayBuffer(44 + dataSize);
-            const view = new DataView(buffer);
-            const writeStr = (offset, str) => {
-                for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
-            };
-            writeStr(0, 'RIFF');
-            view.setUint32(4, 36 + dataSize, true);
-            writeStr(8, 'WAVE');
-            writeStr(12, 'fmt ');
-            view.setUint32(16, 16, true);
-            view.setUint16(20, 1, true);
-            view.setUint16(22, numChannels, true);
-            view.setUint32(24, sampleRate, true);
-            view.setUint32(28, byteRate, true);
-            view.setUint16(32, blockAlign, true);
-            view.setUint16(34, bitsPerSample, true);
-            writeStr(36, 'data');
-            view.setUint32(40, dataSize, true);
-            new Uint8Array(buffer, 44).set(pcmBytes);
-            return new Blob([buffer], {type: 'audio/wav'});
-        }
-
-        async function geminiTTSRaw(text, apiKey) {
-            const res = await fetch(
-                `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(TTS_MODEL)}:generateContent?key=${encodeURIComponent(apiKey)}`,
-                {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({
-                        contents: [{parts: [{text}]}],
-                        generationConfig: {
-                            responseModalities: ['AUDIO'],
-                            speechConfig: {
-                                voiceConfig: {
-                                    prebuiltVoiceConfig: {voiceName: TTS_VOICE}
-                                }
-                            }
-                        }
-                    })
-                }
-            );
-            if (!res.ok) {
-                let msg = `HTTP ${res.status}`;
-                try {const d = await res.json(); msg = (d && d.error && d.error.message) || msg;} catch (_) { }
-                throw new Error(formatFriendlyError(res.status, msg));
-            }
-            const data = await res.json();
-            const parts = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
-            let b64 = null, mime = '';
-            for (const p of parts) {
-                if (p && p.inlineData && p.inlineData.data) {
-                    b64 = p.inlineData.data;
-                    mime = p.inlineData.mimeType || '';
-                    break;
-                }
-            }
-            if (!b64) throw new Error('TTS ไม่มีข้อมูลเสียง');
-            const srMatch = mime.match(/rate=(\d+)/);
-            const sampleRate = srMatch ? parseInt(srMatch[1], 10) : 24000;
-            const pcm = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
-            return {pcm, sampleRate};
-        }
-
-        async function geminiTTSBlob(fullText, apiKey) {
-            const clean = cleanForSpeech(fullText);
-            if (!clean) throw new Error('ไม่มีข้อความให้อ่าน');
-            const chunks = chunkForSpeech(clean, 800);
-            const parts = [];
-            let sampleRate = 24000;
-            const SILENCE_MS = 120;
-            for (const chunk of chunks) {
-                const r = await geminiTTSRaw(chunk, apiKey);
-                sampleRate = r.sampleRate;
-                parts.push(r.pcm);
-                const silBytes = Math.floor(sampleRate * 2 * SILENCE_MS / 1000);
-                parts.push(new Uint8Array(silBytes));
-            }
-            const total = parts.reduce((s, a) => s + a.length, 0);
-            const merged = new Uint8Array(total);
-            let off = 0;
-            for (const p of parts) {merged.set(p, off); off += p.length;}
-            return pcmToWav(merged, sampleRate);
-        }
-
-        function setTTSBtn(btn, playing) {
-            if (!btn) return;
-            btn.innerHTML = playing ? '⏹ หยุด' : '🔊 ฟัง';
-            btn.classList.toggle('text-indigo-600', playing);
-            btn.classList.toggle('dark:text-indigo-400', playing);
-        }
-
-        function stopTTS() {
-            if (ttsState.audio) {try {ttsState.audio.pause();} catch (_) { } }
-            if (ttsState.url) {try {URL.revokeObjectURL(ttsState.url);} catch (_) { } }
-            if (ttsState.btn) setTTSBtn(ttsState.btn, false);
-            ttsState = {wrapper: null, btn: null, audio: null, url: null};
-        }
-
-        async function playGeminiTTS(wrapper, fullText, btn) {
-            const apiKey = getActiveApiKey();
-            if (!apiKey) {showToast('กรุณาใส่ Gemini API Key ก่อน'); return;}
-            if (ttsState.wrapper === wrapper) {stopTTS(); return;}
-            stopTTS();
-            const originalLabel = btn.innerHTML;
-            setTTSBtn(btn, true);
-            btn.disabled = true;
-            btn.innerHTML = '⏳ กำลังสร้างเสียง...';
-            try {
-                let blob = ttsBlobCache.get(wrapper);
-                if (!blob) {
-                    blob = await geminiTTSBlob(fullText, apiKey);
-                    ttsBlobCache.set(wrapper, blob);
-                }
-                const url = URL.createObjectURL(blob);
-                const audio = new Audio(url);
-                audio.onended = () => {
-                    URL.revokeObjectURL(url);
-                    setTTSBtn(btn, false);
-                    ttsState = {wrapper: null, btn: null, audio: null, url: null};
-                };
-                audio.onerror = () => {
-                    URL.revokeObjectURL(url);
-                    setTTSBtn(btn, false);
-                    showToast('เล่นเสียงไม่สำเร็จ');
-                    ttsState = {wrapper: null, btn: null, audio: null, url: null};
-                };
-                ttsState = {wrapper, btn, audio, url};
-                setTTSBtn(btn, true);
-                await audio.play();
-            } catch (err) {
-                btn.innerHTML = originalLabel;
-                setTTSBtn(btn, false);
-                showToast('สร้างเสียงไม่สำเร็จ: ' + ((err && err.message) || 'unknown'));
-            } finally {
-                btn.disabled = false;
-            }
-        }
-
-        async function downloadGeminiTTS(wrapper, fullText, btn) {
-            const apiKey = getActiveApiKey();
-            if (!apiKey) {showToast('กรุณาใส่ Gemini API Key ก่อน'); return;}
-            const originalLabel = btn.innerHTML;
-            btn.disabled = true;
-            btn.innerHTML = '⏳ กำลังสร้าง...';
-            try {
-                let blob = ttsBlobCache.get(wrapper);
-                if (!blob) {
-                    blob = await geminiTTSBlob(fullText, apiKey);
-                    ttsBlobCache.set(wrapper, blob);
-                }
-                const url = URL.createObjectURL(blob);
-                const ts = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `ai-voice-${ts}.wav`;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                setTimeout(() => URL.revokeObjectURL(url), 1500);
-                showToast('ดาวน์โหลดเสียงแล้ว');
-            } catch (err) {
-                showToast('ดาวน์โหลดไม่สำเร็จ: ' + ((err && err.message) || 'unknown'));
-            } finally {
-                btn.disabled = false;
-                btn.innerHTML = originalLabel;
-            }
-        }
-
-        window.addEventListener('beforeunload', stopTTS);
-
         // ===== Messages =====
         function appendUserMessage(text, imageUrls) {
             const welcome = document.getElementById('welcomeScreen');
@@ -2093,20 +1999,11 @@
             const list = document.getElementById('messagesList');
             const wrapper = document.createElement('div');
             wrapper.className = 'flex justify-end items-start gap-2 animate-fade-up';
-
             const imgsHtml = (imageUrls && imageUrls.length > 0)
-                ? `<div class="flex gap-1.5 mb-2 flex-wrap">${imageUrls.map(u =>
-                    `<img src="${u}" alt="รูปที่แนบ" class="max-w-[120px] max-h-[120px] object-cover rounded-xl border-2 border-white/40 shadow-sm" />`
-                ).join('')}</div>`
+                ? `<div class="flex gap-1.5 mb-2 flex-wrap">${imageUrls.map(u => `<img src="${u}" alt="รูปที่แนบ" class="max-w-[120px] max-h-[120px] object-cover rounded-xl border-2 border-white/40 shadow-sm" />`).join('')}</div>`
                 : '';
             const safeText = escapeHtml(text).replace(/\n/g, '<br/>');
-
-            wrapper.innerHTML = `
-                <div class="max-w-[85%] user-bubble text-white px-4 py-2.5">
-                    ${imgsHtml}
-                    <div class="text-sm leading-relaxed">${safeText}</div>
-                </div>
-            `;
+            wrapper.innerHTML = `<div class="max-w-[85%] user-bubble text-white px-4 py-2.5">${imgsHtml}<div class="text-sm leading-relaxed">${safeText}</div></div>`;
             list.appendChild(wrapper);
             renderMath(wrapper);
             scrollToBottom();
@@ -2148,14 +2045,15 @@
                 </div>
                 <div class="max-w-[85%] ai-bubble px-4 py-3 overflow-hidden">
                     <div class="ai-prose text-sm text-slate-700 dark:text-slate-200 stream-cursor"></div>
-                    <div class="mt-2.5 pt-2 border-t border-slate-200/70 dark:border-slate-700/70 flex items-center justify-between gap-2">
+                    <div class="mt-2.5 pt-2 border-t border-slate-200/70 dark:border-slate-700/70 flex items-center justify-between gap-2 flex-wrap">
                         <span class="text-[10px] text-slate-400 dark:text-slate-500">${mode.shortLabel}</span>
                         <div class="flex items-center gap-1">
-                            <button class="tts-btn text-[10px] text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium px-2 py-1 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900/30 transition active:scale-95">🔊 ฟัง</button>
-                            <button class="tts-download-btn text-[10px] text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium px-2 py-1 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900/30 transition active:scale-95">⬇️ ดาวน์โหลด</button>
-                            <button class="copy-btn text-[10px] text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium px-2 py-1 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900/30 transition active:scale-95">คัดลอก</button>
+                            <button class="speak-btn tts-btn text-[10px] text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium px-2 py-1 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900/30" title="เล่นเสียงทันที (Web Speech)">🔊 เล่น</button>
+                            <button class="download-tts-btn tts-btn text-[10px] text-slate-500 dark:text-slate-400 hover:text-violet-600 dark:hover:text-violet-400 font-medium px-2 py-1 rounded-lg hover:bg-violet-50 dark:hover:bg-violet-900/30" title="ดาวน์โหลดเสียงคุณภาพสูง (Gemini TTS)">⬇ ดาวน์โหลด</button>
+                            <button class="copy-btn text-[10px] text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium px-2 py-1 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900/30">📋 คัดลอก</button>
                         </div>
                     </div>
+                    <div class="tts-progress-track hidden"><div class="tts-progress-fill"></div></div>
                 </div>
             `;
             list.appendChild(wrapper);
@@ -2171,47 +2069,59 @@
             scrollToBottom();
         }
 
-        function finalizeAIMessage(wrapper, fullText, isError) {
-            isError = !!isError;
+        function finalizeAIMessage(wrapper, fullText, isError = false) {
             const prose = wrapper.querySelector('.ai-prose');
             if (prose) prose.classList.remove('stream-cursor');
             if (isError && prose) {
                 prose.innerHTML = `<p class="text-rose-600 dark:text-rose-400 font-medium text-sm">${escapeHtml(fullText)}</p>`;
             }
+            wrapper._fullText = fullText;
+            wrapper._isError = isError;
+
             const copyBtn = wrapper.querySelector('.copy-btn');
-            if (copyBtn && !isError) {
-                copyBtn.addEventListener('click', () => copyText(fullText, copyBtn));
-            }
-            const ttsBtn = wrapper.querySelector('.tts-btn');
-            const dlBtn = wrapper.querySelector('.tts-download-btn');
+            if (copyBtn && !isError) copyBtn.addEventListener('click', () => copyText(fullText, copyBtn));
+
+            const speakBtn = wrapper.querySelector('.speak-btn');
+            const dlBtn = wrapper.querySelector('.download-tts-btn');
+            const progressEl = wrapper.querySelector('.tts-progress-track');
+
             if (!isError) {
-                if (ttsBtn) ttsBtn.addEventListener('click', () => playGeminiTTS(wrapper, fullText, ttsBtn));
-                if (dlBtn) dlBtn.addEventListener('click', () => downloadGeminiTTS(wrapper, fullText, dlBtn));
-                if (localStorage.getItem(STORAGE_KEY_TTS_AUTO) === '1' && ttsBtn) {
-                    try {playGeminiTTS(wrapper, fullText, ttsBtn);} catch (_) { }
+                if (speakBtn) {
+                    speakBtn.addEventListener('click', () => {
+                        if (isSpeaking && currentTTSWrapper === wrapper) stopSpeaking();
+                        else speakText(fullText, wrapper);
+                    });
+                }
+                if (dlBtn) {
+                    dlBtn.addEventListener('click', () => downloadTTS(fullText, dlBtn, progressEl));
+                }
+                // Auto-play TTS
+                if (autoPlayTTS) {
+                    setTimeout(() => {
+                        // Only speak if user hasn't sent a new message (i.e. this is still the last AI message)
+                        const list = document.getElementById('messagesList');
+                        const lastAI = list.querySelector('.ai-bubble');
+                        if (lastAI && lastAI === wrapper.querySelector('.ai-bubble')) {
+                            speakText(fullText, wrapper);
+                        }
+                    }, 100);
                 }
             } else {
-                if (ttsBtn) {ttsBtn.disabled = true; ttsBtn.classList.add('opacity-40', 'cursor-not-allowed');}
-                if (dlBtn) {dlBtn.disabled = true; dlBtn.classList.add('opacity-40', 'cursor-not-allowed');}
+                if (speakBtn) speakBtn.style.display = 'none';
+                if (dlBtn) dlBtn.style.display = 'none';
             }
         }
 
         // ===== Error translate =====
         function formatFriendlyError(status, rawMsg) {
             const lower = (rawMsg || '').toLowerCase();
-            if (lower.includes('high demand') || status === 503 || status === 429) {
-                return 'โมเดลกำลังมีผู้ใช้งานจำนวนมาก กรุณารอสักครู่แล้วกดส่งใหม่อีกครั้งครับ';
-            }
-            if (lower.includes('api key') || status === 403 || (status === 400 && lower.includes('key'))) {
-                return 'API Key ไม่ถูกต้องหรือไม่มีสิทธิ์ใช้งาน กรุณาตรวจสอบคีย์ในหน้า "ตั้งค่า" อีกครั้งครับ';
-            }
-            if (lower.includes('not found') || status === 404 || lower.includes('no longer available')) {
-                return `ไม่พบโมเดล "${FIXED_MODEL}" ในระบบ กรุณาตรวจสอบว่า API Key ของคุณมีสิทธิ์เข้าถึงโมเดลนี้`;
-            }
+            if (lower.includes('high demand') || status === 503 || status === 429) return 'โมเดลกำลังมีผู้ใช้งานจำนวนมาก กรุณารอสักครู่แล้วกดส่งใหม่อีกครั้งครับ';
+            if (lower.includes('api key') || status === 403 || (status === 400 && lower.includes('key'))) return 'API Key ไม่ถูกต้องหรือไม่มีสิทธิ์ใช้งาน กรุณาตรวจสอบคีย์ในหน้า "ตั้งค่า" อีกครั้งครับ';
+            if (lower.includes('not found') || status === 404 || lower.includes('no longer available')) return `ไม่พบโมเดล "${FIXED_MODEL}" ในระบบ กรุณาตรวจสอบว่า API Key ของคุณมีสิทธิ์เข้าถึงโมเดลนี้`;
             return `ไม่สามารถเชื่อมต่อ Gemini API ได้: ${rawMsg}`;
         }
 
-        // ===== Send with streaming (FIXED_MODEL only) =====
+        // ===== Send with streaming =====
         async function sendMessage() {
             if (isGenerating) return;
             const input = document.getElementById('promptInput');
@@ -2220,13 +2130,9 @@
             const activeMode = MODES[currentModeId];
 
             if (!text && attachedImages.length === 0) return;
-            if (!apiKey) {
-                openSettingsModal();
-                showToast('กรุณากรอก Gemini API Key ก่อนเริ่มใช้งาน');
-                return;
-            }
+            if (!apiKey) {openSettingsModal(); showToast('กรุณากรอก Gemini API Key ก่อนเริ่มใช้งาน'); return;}
 
-            stopTTS();
+            stopSpeaking();
 
             const currentImages = [...attachedImages];
             const currentImageUrls = currentImages.map(i => i.dataUrl);
@@ -2239,19 +2145,14 @@
             renderImagePreviews();
 
             const userParts = [];
-            currentImages.forEach(img => {
-                userParts.push({inlineData: {mimeType: img.mime, data: img.base64}});
-            });
+            currentImages.forEach(img => userParts.push({inlineData: {mimeType: img.mime, data: img.base64}}));
             userParts.push({text: displayPrompt});
             chatHistory.push({role: 'user', parts: userParts});
 
             isGenerating = true;
             document.getElementById('sendBtn').disabled = true;
             appendLoadingMessage();
-
             abortController = new AbortController();
-            let aiWrapper = null;
-            let fullText = '';
 
             try {
                 const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(FIXED_MODEL)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(apiKey)}`;
@@ -2267,15 +2168,13 @@
 
                 if (!response.ok) {
                     let errMsg = `HTTP ${response.status}`;
-                    try {
-                        const errData = await response.json();
-                        errMsg = (errData && errData.error && errData.error.message) || errMsg;
-                    } catch (_) { }
+                    try {const errData = await response.json(); errMsg = errData?.error?.message || errMsg;} catch (_) { }
                     chatHistory.pop();
                     throw new Error(formatFriendlyError(response.status, errMsg));
                 }
 
-                aiWrapper = createAIMessageContainer();
+                const aiWrapper = createAIMessageContainer();
+                let fullText = '';
                 const reader = response.body.getReader();
                 const decoder = new TextDecoder();
                 let buffer = '';
@@ -2286,73 +2185,67 @@
                     buffer += decoder.decode(value, {stream: true});
                     const lines = buffer.split('\n');
                     buffer = lines.pop() || '';
-                    for (const line of lines) {
-                        const trimmed = line.trim();
-                        if (!trimmed || !trimmed.startsWith('data:')) continue;
-                        const dataStr = trimmed.slice(5).trim();
+                    for (const rawLine of lines) {
+                        const line = rawLine.trim();
+                        if (!line.startsWith('data:')) continue;
+                        const dataStr = line.slice(5).trim();
                         if (!dataStr || dataStr === '[DONE]') continue;
                         try {
-                            const data = JSON.parse(dataStr);
-                            const parts = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
+                            const obj = JSON.parse(dataStr);
+                            const cand = obj?.candidates?.[0];
+                            if (!cand) continue;
+                            const parts = cand?.content?.parts || [];
                             for (const p of parts) {
-                                if (typeof p.text === 'string') {
-                                    fullText += p.text;
-                                    updateAIMessageLive(aiWrapper, fullText);
-                                }
+                                if (p.text) fullText += p.text;
                             }
-                        } catch (_) { }
+                            if (fullText) updateAIMessageLive(aiWrapper, fullText);
+                        } catch (_) { /* ignore parse errors */}
                     }
                 }
 
+                // Flush remaining buffer
                 if (buffer.trim().startsWith('data:')) {
-                    const dataStr = buffer.trim().slice(5).trim();
-                    if (dataStr && dataStr !== '[DONE]') {
-                        try {
-                            const data = JSON.parse(dataStr);
-                            const parts = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
-                            for (const p of parts) {
-                                if (typeof p.text === 'string') {
-                                    fullText += p.text;
-                                    updateAIMessageLive(aiWrapper, fullText);
-                                }
-                            }
-                        } catch (_) { }
-                    }
+                    try {
+                        const dataStr = buffer.trim().slice(5).trim();
+                        if (dataStr && dataStr !== '[DONE]') {
+                            const obj = JSON.parse(dataStr);
+                            const parts = obj?.candidates?.[0]?.content?.parts || [];
+                            for (const p of parts) if (p.text) fullText += p.text;
+                            if (fullText) updateAIMessageLive(aiWrapper, fullText);
+                        }
+                    } catch (_) { }
                 }
 
-                if (!fullText.trim()) {
-                    throw new Error('ไม่ได้รับข้อความตอบกลับจาก AI');
-                }
-
+                if (!fullText) fullText = '(ไม่มีการตอบกลับ)';
                 finalizeAIMessage(aiWrapper, fullText, false);
-                chatHistory.push({role: 'model', parts: [{text: fullText}]});
 
+                chatHistory.push({role: 'model', parts: [{text: fullText}]});
                 conversationHistory.push({
-                    id: 'chat_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
-                    timestamp: Date.now(),
+                    id: 'msg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
                     modeId: currentModeId,
+                    timestamp: Date.now(),
                     userText: displayPrompt,
                     aiText: fullText,
                     imageCount: currentImages.length
                 });
                 saveConversationHistory();
-
             } catch (err) {
                 const loading = document.getElementById('loadingBubble');
                 if (loading) loading.remove();
-
-                if (err && err.name === 'AbortError') {
-                    if (aiWrapper && fullText.trim()) {
-                        finalizeAIMessage(aiWrapper, fullText, false);
-                    } else {
-                        showToast('ยกเลิกการสร้างข้อความ');
-                    }
-                } else {
-                    if (!aiWrapper) {
-                        aiWrapper = createAIMessageContainer();
-                    }
-                    finalizeAIMessage(aiWrapper, (err && err.message) || 'เกิดข้อผิดพลาด', true);
-                }
+                const list = document.getElementById('messagesList');
+                const errWrapper = document.createElement('div');
+                errWrapper.className = 'flex items-start gap-2.5 animate-fade-up';
+                const mode = MODES[currentModeId];
+                errWrapper.innerHTML = `
+                    <div class="ai-avatar-ring rounded-xl shrink-0 mt-0.5">
+                        <div class="w-7 h-7 rounded-[0.6rem] bg-gradient-to-br ${mode.gradient} text-white flex items-center justify-center text-xs">${mode.icon}</div>
+                    </div>
+                    <div class="max-w-[85%] ai-bubble px-4 py-3">
+                        <div class="ai-prose text-sm"><p class="text-rose-600 dark:text-rose-400 font-medium">${escapeHtml(err.message || 'เกิดข้อผิดพลาด')}</p></div>
+                    </div>
+                `;
+                list.appendChild(errWrapper);
+                scrollToBottom();
             } finally {
                 isGenerating = false;
                 document.getElementById('sendBtn').disabled = false;
