@@ -793,11 +793,28 @@
                         ยังไม่ได้ใส่ API Key</p>
                 </div>
 
-                <!-- Model info (single, fixed) -->
+                <!-- TTS toggle -->
+                <div
+                    class="p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-900/20 border border-indigo-200/80 dark:border-indigo-800/60">
+                    <label class="flex items-start gap-2.5 cursor-pointer">
+                        <input type="checkbox" id="ttsAutoCheckbox"
+                            onchange="localStorage.setItem('gemini_omni_tts_autoplay', this.checked ? '1' : '0')"
+                            class="mt-0.5 w-4 h-4 accent-indigo-600" />
+                        <div class="flex-1">
+                            <p class="text-sm font-semibold text-slate-800 dark:text-slate-100">🔊 อ่านออกเสียงอัตโนมัติ
+                            </p>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed mt-0.5">
+                                เมื่อ AI ตอบเสร็จ จะเรียก Gemini TTS อ่านออกเสียงทันที (ใช้โควตา TTS ของคุณ)
+                            </p>
+                        </div>
+                    </label>
+                </div>
+
+                <!-- Model info -->
                 <div>
                     <label
                         class="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wider">🤖
-                        โมเดลที่ใช้งาน</label>
+                        โมเดลแชทที่ใช้งาน</label>
                     <div
                         class="w-full px-3 py-2.5 text-sm bg-gradient-to-r from-indigo-50 to-violet-50 dark:from-indigo-900/30 dark:to-violet-900/30 border border-indigo-200 dark:border-indigo-800 rounded-xl font-mono text-indigo-700 dark:text-indigo-300 flex items-center justify-between">
                         <span>gemini-3.5-flash-lite</span>
@@ -806,6 +823,20 @@
                     </div>
                     <p class="mt-1.5 text-[10px] text-slate-500 dark:text-slate-400 leading-relaxed">
                         ใช้โมเดลนี้เพียงตัวเดียว ไม่มีตัวสำรอง
+                    </p>
+                </div>
+
+                <!-- TTS info -->
+                <div>
+                    <label
+                        class="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wider">🎙️
+                        โมเดล TTS (อ่านออกเสียง)</label>
+                    <div
+                        class="w-full px-3 py-2.5 text-sm bg-gradient-to-r from-pink-50 to-violet-50 dark:from-pink-900/30 dark:to-violet-900/30 border border-pink-200 dark:border-pink-800 rounded-xl font-mono text-pink-700 dark:text-pink-300">
+                        gemini-2.5-flash-preview-tts
+                    </div>
+                    <p class="mt-1.5 text-[10px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                        เสียง: Kore · หากโมเดลไม่พร้อมใช้งานจะแจ้งเตือน
                     </p>
                 </div>
 
@@ -969,9 +1000,9 @@
         const STORAGE_KEY_MODE = 'gemini_omni_active_mode';
         const STORAGE_KEY_HISTORY = 'gemini_omni_chat_history';
         const STORAGE_KEY_THEME = 'gemini_omni_theme';
-        const STORAGE_KEY_OLD_MODEL = 'gemini_omni_model_name'; // cleanup old key
+        const STORAGE_KEY_OLD_MODEL = 'gemini_omni_model_name';
+        const STORAGE_KEY_TTS_AUTO = 'gemini_omni_tts_autoplay';
 
-        // 🔒 โมเดลเดียวเท่านั้น — ไม่มีตัวสำรอง
         const FIXED_MODEL = 'gemini-3.5-flash-lite';
         const MAX_IMAGES = 3;
 
@@ -1104,7 +1135,6 @@
 
         // ===== Init =====
         window.addEventListener('DOMContentLoaded', () => {
-            // Clean up old model key if any — now fixed model
             localStorage.removeItem(STORAGE_KEY_OLD_MODEL);
 
             const savedTheme = localStorage.getItem(STORAGE_KEY_THEME);
@@ -1201,6 +1231,8 @@
             document.getElementById('apiKeyInput').value = activeKey;
             updateConnectionStatus(activeKey);
             renderModeSelectionList();
+            const ttsAutoBox = document.getElementById('ttsAutoCheckbox');
+            if (ttsAutoBox) ttsAutoBox.checked = localStorage.getItem(STORAGE_KEY_TTS_AUTO) === '1';
             document.getElementById('settingsModal').classList.remove('hidden');
         }
         function closeSettingsModal() {document.getElementById('settingsModal').classList.add('hidden');}
@@ -1792,6 +1824,8 @@
         // ===== Clear chat =====
         function clearChat() {
             if (chatHistory.length === 0) {showToast('ไม่มีข้อความให้ล้าง'); return;}
+            stopTTS();
+            ttsBlobCache.clear();
             chatHistory = [];
             const list = document.getElementById('messagesList');
             const welcome = document.getElementById('welcomeScreen');
@@ -1832,6 +1866,225 @@
             const container = document.getElementById('chatContainer');
             container.scrollTop = container.scrollHeight;
         }
+
+        // ===== TTS (Gemini TTS API — เล่นได้ + ดาวน์โหลดได้) =====
+        const TTS_MODEL = 'gemini-2.5-flash-preview-tts';
+        const TTS_VOICE = 'Kore';
+
+        let ttsState = {wrapper: null, btn: null, audio: null, url: null};
+        const ttsBlobCache = new Map();
+
+        function cleanForSpeech(md) {
+            return md
+                .replace(/```[\s\S]*?```/g, ' โค้ด ')
+                .replace(/`([^`]*)`/g, '$1')
+                .replace(/\$\$[\s\S]*?\$\$/g, ' ')
+                .replace(/\$[^$\n]*\$/g, ' ')
+                .replace(/^#{1,6}\s*/gm, '')
+                .replace(/\*\*(.*?)\*\*/g, '$1')
+                .replace(/\*(.*?)\*/g, '$1')
+                .replace(/^\s*[-*+]\s+/gm, '')
+                .replace(/^\s*\d+\.\s+/gm, '')
+                .replace(/^\s*>\s?/gm, '')
+                .replace(/\|/g, ' ')
+                .replace(/\n{2,}/g, '\n')
+                .replace(/[ \t]{2,}/g, ' ')
+                .trim();
+        }
+
+        function chunkForSpeech(text, maxLen) {
+            maxLen = maxLen || 800;
+            const raw = text.match(/[^.!?。！？\n]+[.!?。！？\n]*/g) || [text];
+            const out = [];
+            let cur = '';
+            for (const s of raw) {
+                if ((cur + s).length > maxLen && cur.trim()) {
+                    out.push(cur.trim());
+                    cur = s;
+                } else {
+                    cur += s;
+                }
+            }
+            if (cur.trim()) out.push(cur.trim());
+            return out;
+        }
+
+        function pcmToWav(pcmBytes, sampleRate) {
+            sampleRate = sampleRate || 24000;
+            const numChannels = 1;
+            const bitsPerSample = 16;
+            const byteRate = sampleRate * numChannels * bitsPerSample / 8;
+            const blockAlign = numChannels * bitsPerSample / 8;
+            const dataSize = pcmBytes.length;
+            const buffer = new ArrayBuffer(44 + dataSize);
+            const view = new DataView(buffer);
+            const writeStr = (offset, str) => {
+                for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+            };
+            writeStr(0, 'RIFF');
+            view.setUint32(4, 36 + dataSize, true);
+            writeStr(8, 'WAVE');
+            writeStr(12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true);
+            view.setUint16(22, numChannels, true);
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, byteRate, true);
+            view.setUint16(32, blockAlign, true);
+            view.setUint16(34, bitsPerSample, true);
+            writeStr(36, 'data');
+            view.setUint32(40, dataSize, true);
+            new Uint8Array(buffer, 44).set(pcmBytes);
+            return new Blob([buffer], {type: 'audio/wav'});
+        }
+
+        async function geminiTTSRaw(text, apiKey) {
+            const res = await fetch(
+                `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(TTS_MODEL)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+                {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        contents: [{parts: [{text}]}],
+                        generationConfig: {
+                            responseModalities: ['AUDIO'],
+                            speechConfig: {
+                                voiceConfig: {
+                                    prebuiltVoiceConfig: {voiceName: TTS_VOICE}
+                                }
+                            }
+                        }
+                    })
+                }
+            );
+            if (!res.ok) {
+                let msg = `HTTP ${res.status}`;
+                try {const d = await res.json(); msg = (d && d.error && d.error.message) || msg;} catch (_) { }
+                throw new Error(formatFriendlyError(res.status, msg));
+            }
+            const data = await res.json();
+            const parts = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
+            let b64 = null, mime = '';
+            for (const p of parts) {
+                if (p && p.inlineData && p.inlineData.data) {
+                    b64 = p.inlineData.data;
+                    mime = p.inlineData.mimeType || '';
+                    break;
+                }
+            }
+            if (!b64) throw new Error('TTS ไม่มีข้อมูลเสียง');
+            const srMatch = mime.match(/rate=(\d+)/);
+            const sampleRate = srMatch ? parseInt(srMatch[1], 10) : 24000;
+            const pcm = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+            return {pcm, sampleRate};
+        }
+
+        async function geminiTTSBlob(fullText, apiKey) {
+            const clean = cleanForSpeech(fullText);
+            if (!clean) throw new Error('ไม่มีข้อความให้อ่าน');
+            const chunks = chunkForSpeech(clean, 800);
+            const parts = [];
+            let sampleRate = 24000;
+            const SILENCE_MS = 120;
+            for (const chunk of chunks) {
+                const r = await geminiTTSRaw(chunk, apiKey);
+                sampleRate = r.sampleRate;
+                parts.push(r.pcm);
+                const silBytes = Math.floor(sampleRate * 2 * SILENCE_MS / 1000);
+                parts.push(new Uint8Array(silBytes));
+            }
+            const total = parts.reduce((s, a) => s + a.length, 0);
+            const merged = new Uint8Array(total);
+            let off = 0;
+            for (const p of parts) {merged.set(p, off); off += p.length;}
+            return pcmToWav(merged, sampleRate);
+        }
+
+        function setTTSBtn(btn, playing) {
+            if (!btn) return;
+            btn.innerHTML = playing ? '⏹ หยุด' : '🔊 ฟัง';
+            btn.classList.toggle('text-indigo-600', playing);
+            btn.classList.toggle('dark:text-indigo-400', playing);
+        }
+
+        function stopTTS() {
+            if (ttsState.audio) {try {ttsState.audio.pause();} catch (_) { } }
+            if (ttsState.url) {try {URL.revokeObjectURL(ttsState.url);} catch (_) { } }
+            if (ttsState.btn) setTTSBtn(ttsState.btn, false);
+            ttsState = {wrapper: null, btn: null, audio: null, url: null};
+        }
+
+        async function playGeminiTTS(wrapper, fullText, btn) {
+            const apiKey = getActiveApiKey();
+            if (!apiKey) {showToast('กรุณาใส่ Gemini API Key ก่อน'); return;}
+            if (ttsState.wrapper === wrapper) {stopTTS(); return;}
+            stopTTS();
+            const originalLabel = btn.innerHTML;
+            setTTSBtn(btn, true);
+            btn.disabled = true;
+            btn.innerHTML = '⏳ กำลังสร้างเสียง...';
+            try {
+                let blob = ttsBlobCache.get(wrapper);
+                if (!blob) {
+                    blob = await geminiTTSBlob(fullText, apiKey);
+                    ttsBlobCache.set(wrapper, blob);
+                }
+                const url = URL.createObjectURL(blob);
+                const audio = new Audio(url);
+                audio.onended = () => {
+                    URL.revokeObjectURL(url);
+                    setTTSBtn(btn, false);
+                    ttsState = {wrapper: null, btn: null, audio: null, url: null};
+                };
+                audio.onerror = () => {
+                    URL.revokeObjectURL(url);
+                    setTTSBtn(btn, false);
+                    showToast('เล่นเสียงไม่สำเร็จ');
+                    ttsState = {wrapper: null, btn: null, audio: null, url: null};
+                };
+                ttsState = {wrapper, btn, audio, url};
+                setTTSBtn(btn, true);
+                await audio.play();
+            } catch (err) {
+                btn.innerHTML = originalLabel;
+                setTTSBtn(btn, false);
+                showToast('สร้างเสียงไม่สำเร็จ: ' + ((err && err.message) || 'unknown'));
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        async function downloadGeminiTTS(wrapper, fullText, btn) {
+            const apiKey = getActiveApiKey();
+            if (!apiKey) {showToast('กรุณาใส่ Gemini API Key ก่อน'); return;}
+            const originalLabel = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '⏳ กำลังสร้าง...';
+            try {
+                let blob = ttsBlobCache.get(wrapper);
+                if (!blob) {
+                    blob = await geminiTTSBlob(fullText, apiKey);
+                    ttsBlobCache.set(wrapper, blob);
+                }
+                const url = URL.createObjectURL(blob);
+                const ts = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `ai-voice-${ts}.wav`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(url), 1500);
+                showToast('ดาวน์โหลดเสียงแล้ว');
+            } catch (err) {
+                showToast('ดาวน์โหลดไม่สำเร็จ: ' + ((err && err.message) || 'unknown'));
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalLabel;
+            }
+        }
+
+        window.addEventListener('beforeunload', stopTTS);
 
         // ===== Messages =====
         function appendUserMessage(text, imageUrls) {
@@ -1897,7 +2150,11 @@
                     <div class="ai-prose text-sm text-slate-700 dark:text-slate-200 stream-cursor"></div>
                     <div class="mt-2.5 pt-2 border-t border-slate-200/70 dark:border-slate-700/70 flex items-center justify-between gap-2">
                         <span class="text-[10px] text-slate-400 dark:text-slate-500">${mode.shortLabel}</span>
-                        <button class="copy-btn text-[10px] text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium px-2 py-1 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900/30 transition active:scale-95">คัดลอก</button>
+                        <div class="flex items-center gap-1">
+                            <button class="tts-btn text-[10px] text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium px-2 py-1 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900/30 transition active:scale-95">🔊 ฟัง</button>
+                            <button class="tts-download-btn text-[10px] text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium px-2 py-1 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900/30 transition active:scale-95">⬇️ ดาวน์โหลด</button>
+                            <button class="copy-btn text-[10px] text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium px-2 py-1 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900/30 transition active:scale-95">คัดลอก</button>
+                        </div>
                     </div>
                 </div>
             `;
@@ -1914,7 +2171,8 @@
             scrollToBottom();
         }
 
-        function finalizeAIMessage(wrapper, fullText, isError = false) {
+        function finalizeAIMessage(wrapper, fullText, isError) {
+            isError = !!isError;
             const prose = wrapper.querySelector('.ai-prose');
             if (prose) prose.classList.remove('stream-cursor');
             if (isError && prose) {
@@ -1923,6 +2181,18 @@
             const copyBtn = wrapper.querySelector('.copy-btn');
             if (copyBtn && !isError) {
                 copyBtn.addEventListener('click', () => copyText(fullText, copyBtn));
+            }
+            const ttsBtn = wrapper.querySelector('.tts-btn');
+            const dlBtn = wrapper.querySelector('.tts-download-btn');
+            if (!isError) {
+                if (ttsBtn) ttsBtn.addEventListener('click', () => playGeminiTTS(wrapper, fullText, ttsBtn));
+                if (dlBtn) dlBtn.addEventListener('click', () => downloadGeminiTTS(wrapper, fullText, dlBtn));
+                if (localStorage.getItem(STORAGE_KEY_TTS_AUTO) === '1' && ttsBtn) {
+                    try {playGeminiTTS(wrapper, fullText, ttsBtn);} catch (_) { }
+                }
+            } else {
+                if (ttsBtn) {ttsBtn.disabled = true; ttsBtn.classList.add('opacity-40', 'cursor-not-allowed');}
+                if (dlBtn) {dlBtn.disabled = true; dlBtn.classList.add('opacity-40', 'cursor-not-allowed');}
             }
         }
 
@@ -1956,6 +2226,8 @@
                 return;
             }
 
+            stopTTS();
+
             const currentImages = [...attachedImages];
             const currentImageUrls = currentImages.map(i => i.dataUrl);
             const displayPrompt = text || 'ช่วยวิเคราะห์รูปภาพนี้และอธิบายรายละเอียดให้หน่อยครับ';
@@ -1978,9 +2250,10 @@
             appendLoadingMessage();
 
             abortController = new AbortController();
+            let aiWrapper = null;
+            let fullText = '';
 
             try {
-                // ✅ ใช้ FIXED_MODEL เท่านั้น
                 const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(FIXED_MODEL)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(apiKey)}`;
                 const response = await fetch(url, {
                     method: 'POST',
@@ -1996,14 +2269,13 @@
                     let errMsg = `HTTP ${response.status}`;
                     try {
                         const errData = await response.json();
-                        errMsg = errData?.error?.message || errMsg;
+                        errMsg = (errData && errData.error && errData.error.message) || errMsg;
                     } catch (_) { }
                     chatHistory.pop();
                     throw new Error(formatFriendlyError(response.status, errMsg));
                 }
 
-                const aiWrapper = createAIMessageContainer();
-                let fullText = '';
+                aiWrapper = createAIMessageContainer();
                 const reader = response.body.getReader();
                 const decoder = new TextDecoder();
                 let buffer = '';
@@ -2016,55 +2288,70 @@
                     buffer = lines.pop() || '';
                     for (const line of lines) {
                         const trimmed = line.trim();
-                        if (!trimmed.startsWith('data:')) continue;
+                        if (!trimmed || !trimmed.startsWith('data:')) continue;
                         const dataStr = trimmed.slice(5).trim();
                         if (!dataStr || dataStr === '[DONE]') continue;
                         try {
-                            const json = JSON.parse(dataStr);
-                            const delta = json?.candidates?.[0]?.content?.parts
-                                ?.map(p => p.text || '').join('') || '';
-                            if (delta) {
-                                fullText += delta;
-                                updateAIMessageLive(aiWrapper, fullText);
+                            const data = JSON.parse(dataStr);
+                            const parts = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
+                            for (const p of parts) {
+                                if (typeof p.text === 'string') {
+                                    fullText += p.text;
+                                    updateAIMessageLive(aiWrapper, fullText);
+                                }
                             }
-                        } catch (e) { }
+                        } catch (_) { }
                     }
                 }
 
-                if (!fullText) {
-                    chatHistory.pop();
-                    throw new Error('AI ไม่ได้ส่งข้อความตอบกลับ กรุณาลองใหม่อีกครั้งครับ');
+                if (buffer.trim().startsWith('data:')) {
+                    const dataStr = buffer.trim().slice(5).trim();
+                    if (dataStr && dataStr !== '[DONE]') {
+                        try {
+                            const data = JSON.parse(dataStr);
+                            const parts = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
+                            for (const p of parts) {
+                                if (typeof p.text === 'string') {
+                                    fullText += p.text;
+                                    updateAIMessageLive(aiWrapper, fullText);
+                                }
+                            }
+                        } catch (_) { }
+                    }
                 }
 
-                finalizeAIMessage(aiWrapper, fullText);
+                if (!fullText.trim()) {
+                    throw new Error('ไม่ได้รับข้อความตอบกลับจาก AI');
+                }
+
+                finalizeAIMessage(aiWrapper, fullText, false);
                 chatHistory.push({role: 'model', parts: [{text: fullText}]});
 
                 conversationHistory.push({
-                    id: 'conv_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6),
+                    id: 'chat_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
+                    timestamp: Date.now(),
                     modeId: currentModeId,
                     userText: displayPrompt,
                     aiText: fullText,
-                    timestamp: Date.now(),
-                    imageCount: currentImages.length,
-                    imageUrl: currentImageUrls[0] || null,
+                    imageCount: currentImages.length
                 });
                 saveConversationHistory();
 
-            } catch (error) {
-                if (error.name === 'AbortError') {
-                    showToast('ยกเลิกแล้ว');
-                } else {
-                    const loading = document.getElementById('loadingBubble');
-                    if (loading) loading.remove();
-                    const errWrap = createAIMessageContainer();
-                    const prose = errWrap.querySelector('.ai-prose');
-                    if (prose) prose.classList.remove('stream-cursor');
-                    finalizeAIMessage(errWrap, error.message, true);
-                    const avatarBox = errWrap.querySelector('.ai-avatar-ring > div');
-                    if (avatarBox) {
-                        avatarBox.className = 'w-7 h-7 rounded-[0.6rem] bg-rose-500 text-white flex items-center justify-center text-xs';
-                        avatarBox.textContent = '!';
+            } catch (err) {
+                const loading = document.getElementById('loadingBubble');
+                if (loading) loading.remove();
+
+                if (err && err.name === 'AbortError') {
+                    if (aiWrapper && fullText.trim()) {
+                        finalizeAIMessage(aiWrapper, fullText, false);
+                    } else {
+                        showToast('ยกเลิกการสร้างข้อความ');
                     }
+                } else {
+                    if (!aiWrapper) {
+                        aiWrapper = createAIMessageContainer();
+                    }
+                    finalizeAIMessage(aiWrapper, (err && err.message) || 'เกิดข้อผิดพลาด', true);
                 }
             } finally {
                 isGenerating = false;
