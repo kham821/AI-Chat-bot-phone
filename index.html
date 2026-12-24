@@ -13,10 +13,7 @@
             darkMode: 'class',
             theme: {
                 extend: {
-                    fontFamily: {
-                        sans: ['"Noto Sans Thai"', '"Inter"', 'sans-serif'],
-                        mono: ['"JetBrains Mono"', 'monospace'],
-                    },
+                    fontFamily: {sans: ['"Noto Sans Thai"', '"Inter"', 'sans-serif'], mono: ['"JetBrains Mono"', 'monospace']},
                     animation: {
                         'fade-up': 'fadeSlideUp 0.3s ease-out forwards',
                         'sheet-up': 'sheetUp 0.28s cubic-bezier(0.32, 0.72, 0, 1) forwards',
@@ -57,18 +54,12 @@
         body {
             font-family: 'Noto Sans Thai', 'Inter', sans-serif;
             -webkit-tap-highlight-color: transparent;
-            background:
-                radial-gradient(at 15% 0%, rgba(99, 102, 241, 0.14) 0px, transparent 45%),
-                radial-gradient(at 85% 100%, rgba(14, 165, 233, 0.12) 0px, transparent 45%),
-                radial-gradient(at 50% 50%, rgba(139, 92, 246, 0.06) 0px, transparent 60%), #f8fafc;
+            background: radial-gradient(at 15% 0%, rgba(99, 102, 241, 0.14) 0px, transparent 45%), radial-gradient(at 85% 100%, rgba(14, 165, 233, 0.12) 0px, transparent 45%), radial-gradient(at 50% 50%, rgba(139, 92, 246, 0.06) 0px, transparent 60%), #f8fafc;
             background-attachment: fixed;
         }
 
         html.dark body {
-            background:
-                radial-gradient(at 15% 0%, rgba(99, 102, 241, 0.18) 0px, transparent 45%),
-                radial-gradient(at 85% 100%, rgba(14, 165, 233, 0.14) 0px, transparent 45%),
-                radial-gradient(at 50% 50%, rgba(139, 92, 246, 0.08) 0px, transparent 60%), #0b1120;
+            background: radial-gradient(at 15% 0%, rgba(99, 102, 241, 0.18) 0px, transparent 45%), radial-gradient(at 85% 100%, rgba(14, 165, 233, 0.14) 0px, transparent 45%), radial-gradient(at 50% 50%, rgba(139, 92, 246, 0.08) 0px, transparent 60%), #0b1120;
         }
 
         ::-webkit-scrollbar {
@@ -382,7 +373,6 @@
             background-image: linear-gradient(45deg, #334155 25%, transparent 25%), linear-gradient(-45deg, #334155 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #334155 75%), linear-gradient(-45deg, transparent 75%, #334155 75%);
         }
 
-        /* TTS additions */
         .tts-btn {
             transition: all 0.15s ease;
         }
@@ -437,7 +427,6 @@
             </div>
 
             <div class="flex items-center gap-1 shrink-0">
-                <!-- Auto-play TTS toggle -->
                 <button id="ttsToggleBtn" onclick="toggleAutoPlayTTS()" title="เล่นเสียงอัตโนมัติ"
                     class="p-2 rounded-xl border border-slate-200/80 dark:border-slate-700/80 hover:bg-slate-100/70 dark:hover:bg-slate-800/70 text-slate-600 dark:text-slate-300 transition active:scale-95">
                     <svg id="ttsOnIcon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24"
@@ -523,7 +512,7 @@
         </div>
     </header>
 
-    <!-- ===== IMAGE EDITOR SHEET (unchanged) ===== -->
+    <!-- ===== IMAGE EDITOR SHEET ===== -->
     <div id="imageEditorModal" class="fixed inset-0 z-[70] hidden">
         <div class="absolute inset-0 bg-slate-900/70 backdrop-blur-sm"></div>
         <div
@@ -754,12 +743,13 @@
                 <div class="pt-2 border-t border-slate-200/60 dark:border-slate-700/60">
                     <label
                         class="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-3 uppercase tracking-wider">🔊
-                        ตั้งค่าเสียง</label>
+                        ตั้งค่าเสียง (Gemini 3.8 Flash TTS)</label>
 
                     <div class="flex items-center justify-between py-2.5 mb-1">
                         <div>
                             <p class="text-sm font-medium text-slate-800 dark:text-slate-100">เล่นเสียงอัตโนมัติ</p>
-                            <p class="text-[11px] text-slate-500 dark:text-slate-400">อ่านออกเสียงทันทีเมื่อ AI ตอบ</p>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400">อ่านออกเสียงทันทีเมื่อ AI ตอบ (Web
+                                Speech)</p>
                         </div>
                         <button id="autoPlayToggle" onclick="toggleAutoPlayTTS(); syncSettingsToggles();"
                             class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors bg-slate-300 dark:bg-slate-600">
@@ -770,8 +760,8 @@
 
                     <div class="mb-3">
                         <div class="flex justify-between items-center mb-1.5">
-                            <label class="text-[11px] font-semibold text-slate-600 dark:text-slate-400">⚡
-                                ความเร็วเสียง</label>
+                            <label class="text-[11px] font-semibold text-slate-600 dark:text-slate-400">⚡ ความเร็วเสียง
+                                (Web Speech)</label>
                             <span id="ttsRateVal"
                                 class="text-[11px] font-mono text-indigo-600 dark:text-indigo-400">1.0x</span>
                         </div>
@@ -781,7 +771,7 @@
 
                     <div class="mb-3">
                         <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1.5">🎙️
-                            เสียงที่ใช้ (สำหรับดาวน์โหลด)</label>
+                            เสียงที่ใช้ (Gemini 3.8 TTS)</label>
                         <select id="ttsVoiceSelect"
                             class="w-full px-3 py-2 text-sm bg-white/70 dark:bg-slate-800/70 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
                             <option value="Kore">Kore — นุ่มนวล (แนะนำ)</option>
@@ -789,12 +779,30 @@
                             <option value="Charon">Charon — ทุ้มลึก</option>
                             <option value="Aoede">Aoede — อบอุ่น</option>
                             <option value="Fenrir">Fenrir — ทรงพลัง</option>
-                            <option value="Leda">Leda — เบาๆ</option>
+                            <option value="Leda">Leda — เบาๆ (วัยรุ่น)</option>
                             <option value="Orus">Orus — มั่นใจ</option>
                             <option value="Zephyr">Zephyr — กระจ่างใส</option>
+                            <option value="Enceladus">Enceladus — กระซิบ (เล่าเรื่อง)</option>
+                            <option value="Algieba">Algieba — เรียบหรู (สารคดี)</option>
+                            <option value="Callirrhoe">Callirrhoe — ผ่อนคลาย</option>
+                            <option value="Gacrux">Gacrux — ผู้ใหญ่</option>
+                            <option value="Laomedeia">Laomedeia — สนุกสนาน</option>
+                            <option value="Pulcherrima">Pulcherrima — ตรงไปตรงมา</option>
                         </select>
                         <p class="mt-1 text-[10px] text-slate-500 dark:text-slate-400">ใช้สำหรับปุ่ม ⬇ ดาวน์โหลดเสียง
-                            (Gemini TTS) เท่านั้น</p>
+                            (Gemini 3.8 Flash TTS)</p>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1.5">🎬
+                            คำสั่งกำกับเสียง (Style Prompt)</label>
+                        <textarea id="ttsStylePrompt" rows="3"
+                            placeholder="เช่น: เล่าเรื่องสยองขวัญ น้ำเสียงตื่นเต้น กระซิบ, หรือ: สปอยหนัง ตื่นเต้นเร้าใจ พูดเร็วขึ้น"
+                            class="w-full px-3 py-2 text-sm bg-white/70 dark:bg-slate-800/70 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 transition resize-none"></textarea>
+                        <p class="mt-1 text-[10px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                            คำสั่งนี้จะถูกส่งไปที่ <code
+                                class="bg-slate-200 dark:bg-slate-700 px-1 rounded">speechMetadata.style</code> โดยตรง
+                            ไม่หลุดออกมาเป็นเสียงอ่าน</p>
                     </div>
                 </div>
 
@@ -949,9 +957,10 @@
         const STORAGE_KEY_TTS_AUTOPLAY = 'gemini_omni_tts_autoplay';
         const STORAGE_KEY_TTS_RATE = 'gemini_omni_tts_rate';
         const STORAGE_KEY_TTS_VOICE = 'gemini_omni_tts_voice';
+        const STORAGE_KEY_TTS_STYLE = 'gemini_omni_tts_style';
 
         const FIXED_MODEL = 'gemini-3.5-flash-lite';
-        const TTS_MODEL = 'gemini-2.5-flash-preview-tts';
+        const TTS_MODEL = 'gemini-3.8-flash-tts'; // อัปเกรดเป็น 3.8
         const MAX_IMAGES = 3;
 
         function getActiveApiKey() {return (localStorage.getItem(STORAGE_KEY_API) || '').trim();}
@@ -960,6 +969,7 @@
         let autoPlayTTS = localStorage.getItem(STORAGE_KEY_TTS_AUTOPLAY) !== 'off';
         let ttsRate = parseFloat(localStorage.getItem(STORAGE_KEY_TTS_RATE) || '1.0');
         let ttsVoiceName = localStorage.getItem(STORAGE_KEY_TTS_VOICE) || 'Kore';
+        let ttsStylePrompt = localStorage.getItem(STORAGE_KEY_TTS_STYLE) || '';
         let isSpeaking = false;
         let currentUtterance = null;
         let currentTTSWrapper = null;
@@ -1096,6 +1106,10 @@
             setupTTSSliders();
             setupSpeechVoices();
 
+            // โหลด style prompt ที่บันทึกไว้
+            const styleEl = document.getElementById('ttsStylePrompt');
+            if (styleEl) styleEl.value = ttsStylePrompt;
+
             if (!activeKey) openSettingsModal();
         });
 
@@ -1136,6 +1150,8 @@
             if (slider) slider.value = ttsRate;
             const val = document.getElementById('ttsRateVal');
             if (val) val.textContent = ttsRate.toFixed(1) + 'x';
+            const styleEl = document.getElementById('ttsStylePrompt');
+            if (styleEl) styleEl.value = ttsStylePrompt;
         }
 
         function setupTTSSliders() {
@@ -1156,11 +1172,17 @@
                     localStorage.setItem(STORAGE_KEY_TTS_VOICE, ttsVoiceName);
                 });
             }
+            const styleEl = document.getElementById('ttsStylePrompt');
+            if (styleEl) {
+                styleEl.addEventListener('input', () => {
+                    ttsStylePrompt = styleEl.value;
+                    localStorage.setItem(STORAGE_KEY_TTS_STYLE, ttsStylePrompt);
+                });
+            }
         }
 
         function setupSpeechVoices() {
             if (!('speechSynthesis' in window)) return;
-            speechSynthesis.onvoiceschanged = () => { };
             speechSynthesis.getVoices();
         }
 
@@ -1309,7 +1331,7 @@
             return new Blob([buffer], {type: 'audio/wav'});
         }
 
-        // ===== Gemini TTS Download with progress =====
+        // ===== Gemini 3.8 TTS Download with progress =====
         async function downloadTTS(text, btnEl, progressEl) {
             const apiKey = getActiveApiKey();
             if (!apiKey) {showToast('ต้องใส่ API Key ก่อน'); return;}
@@ -1327,24 +1349,39 @@
             btnEl.innerHTML = `⏳ 0%`;
             if (progressEl) {progressEl.classList.remove('hidden'); progressEl.firstElementChild.style.width = '0%';}
 
+            // สร้าง style ตามที่ผู้ใช้กำหนด (ถ้าไม่มีก็ไม่ส่ง)
+            const styleValue = (ttsStylePrompt || '').trim();
+
             try {
                 for (let i = 0; i < total; i++) {
                     const chunk = chunks[i];
+
+                    // สร้าง part — แนบ speechMetadata.style เฉพาะเมื่อมีค่า
+                    const part = {text: chunk};
+                    if (styleValue) {
+                        part.speechMetadata = {style: styleValue};
+                    }
+
+                    const requestBody = {
+                        contents: [{
+                            role: 'user',
+                            parts: [part]
+                        }],
+                        generationConfig: {
+                            responseModalities: ['AUDIO'],
+                            speechConfig: {
+                                voiceConfig: {
+                                    prebuiltVoiceConfig: {voice: ttsVoiceName}
+                                }
+                            }
+                        }
+                    };
+
                     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(TTS_MODEL)}:generateContent?key=${encodeURIComponent(apiKey)}`;
                     const resp = await fetch(url, {
                         method: 'POST',
                         headers: {'Content-Type': 'application/json'},
-                        body: JSON.stringify({
-                            contents: [{parts: [{text: chunk}]}],
-                            generationConfig: {
-                                responseModalities: ['AUDIO'],
-                                speechConfig: {
-                                    voiceConfig: {
-                                        prebuiltVoiceConfig: {voiceName: ttsVoiceName}
-                                    }
-                                }
-                            }
-                        })
+                        body: JSON.stringify(requestBody)
                     });
 
                     if (!resp.ok) {
@@ -1357,12 +1394,11 @@
                     }
 
                     const data = await resp.json();
-                    const part = data?.candidates?.[0]?.content?.parts?.[0];
-                    const audioB64 = part?.inlineData?.data;
-                    const mime = part?.inlineData?.mimeType || '';
+                    const partResp = data?.candidates?.[0]?.content?.parts?.[0];
+                    const audioB64 = partResp?.inlineData?.data;
+                    const mime = partResp?.inlineData?.mimeType || '';
                     if (!audioB64) throw new Error('ไม่ได้รับข้อมูลเสียงจาก API');
 
-                    // Parse sample rate from mime: audio/pcm;rate=24000
                     let sampleRate = 24000;
                     const m = /rate=(\d+)/.exec(mime);
                     if (m) sampleRate = parseInt(m[1], 10);
@@ -1376,7 +1412,6 @@
                     if (progressEl) progressEl.firstElementChild.style.width = pct + '%';
                 }
 
-                // Merge — assume all same sample rate (usually 24000)
                 const totalLen = pcmParts.reduce((s, p) => s + p.bytes.length, 0);
                 const merged = new Uint8Array(totalLen);
                 let off = 0;
@@ -1406,7 +1441,7 @@
                 if (progressEl) progressEl.classList.add('hidden');
                 const msg = (err.message || '').toLowerCase();
                 if (msg.includes('permission') || msg.includes('not found') || msg.includes('not supported')) {
-                    showToast('API Key ไม่มีสิทธิ์ใช้ TTS (ต้องเปิดใช้ gemini-2.5-flash-preview-tts)');
+                    showToast('API Key ไม่มีสิทธิ์ใช้ Gemini 3.8 TTS (ต้องเปิดใช้ gemini-3.8-flash-tts)');
                 } else {
                     showToast('ดาวน์โหลดไม่สำเร็จ: ' + err.message);
                 }
@@ -1504,6 +1539,8 @@
             localStorage.setItem(STORAGE_KEY_API, key);
             const sel = document.getElementById('ttsVoiceSelect');
             if (sel) {ttsVoiceName = sel.value; localStorage.setItem(STORAGE_KEY_TTS_VOICE, ttsVoiceName);}
+            const styleEl = document.getElementById('ttsStylePrompt');
+            if (styleEl) {ttsStylePrompt = styleEl.value; localStorage.setItem(STORAGE_KEY_TTS_STYLE, ttsStylePrompt);}
             updateConnectionStatus(key);
             closeSettingsModal();
             showToast(key ? 'บันทึกการตั้งค่าแล้ว' : 'กรุณาใส่ API Key เพื่อเริ่มใช้งาน');
@@ -1663,7 +1700,7 @@
             if (attachedImages.length === 0 && editorState.imageId === id) closeImageEditor();
         }
 
-        // ===== Image Editor (preserved) =====
+        // ===== Image Editor =====
         function openImageEditor(imageId) {
             const img = attachedImages.find(i => i.id === imageId);
             if (!img) return;
@@ -2049,7 +2086,7 @@
                         <span class="text-[10px] text-slate-400 dark:text-slate-500">${mode.shortLabel}</span>
                         <div class="flex items-center gap-1">
                             <button class="speak-btn tts-btn text-[10px] text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium px-2 py-1 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900/30" title="เล่นเสียงทันที (Web Speech)">🔊 เล่น</button>
-                            <button class="download-tts-btn tts-btn text-[10px] text-slate-500 dark:text-slate-400 hover:text-violet-600 dark:hover:text-violet-400 font-medium px-2 py-1 rounded-lg hover:bg-violet-50 dark:hover:bg-violet-900/30" title="ดาวน์โหลดเสียงคุณภาพสูง (Gemini TTS)">⬇ ดาวน์โหลด</button>
+                            <button class="download-tts-btn tts-btn text-[10px] text-slate-500 dark:text-slate-400 hover:text-violet-600 dark:hover:text-violet-400 font-medium px-2 py-1 rounded-lg hover:bg-violet-50 dark:hover:bg-violet-900/30" title="ดาวน์โหลดเสียงคุณภาพสูง (Gemini 3.8 TTS)">⬇ ดาวน์โหลด</button>
                             <button class="copy-btn text-[10px] text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium px-2 py-1 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900/30">📋 คัดลอก</button>
                         </div>
                     </div>
@@ -2095,10 +2132,8 @@
                 if (dlBtn) {
                     dlBtn.addEventListener('click', () => downloadTTS(fullText, dlBtn, progressEl));
                 }
-                // Auto-play TTS
                 if (autoPlayTTS) {
                     setTimeout(() => {
-                        // Only speak if user hasn't sent a new message (i.e. this is still the last AI message)
                         const list = document.getElementById('messagesList');
                         const lastAI = list.querySelector('.ai-bubble');
                         if (lastAI && lastAI === wrapper.querySelector('.ai-bubble')) {
@@ -2195,15 +2230,12 @@
                             const cand = obj?.candidates?.[0];
                             if (!cand) continue;
                             const parts = cand?.content?.parts || [];
-                            for (const p of parts) {
-                                if (p.text) fullText += p.text;
-                            }
+                            for (const p of parts) if (p.text) fullText += p.text;
                             if (fullText) updateAIMessageLive(aiWrapper, fullText);
-                        } catch (_) { /* ignore parse errors */}
+                        } catch (_) { }
                     }
                 }
 
-                // Flush remaining buffer
                 if (buffer.trim().startsWith('data:')) {
                     try {
                         const dataStr = buffer.trim().slice(5).trim();
